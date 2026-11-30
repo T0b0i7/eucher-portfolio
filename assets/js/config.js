@@ -5,3 +5,13 @@ window.EA_SUPABASE = {
   key: 'sb_publishable_zJ1a7eLIzCj2RB5WG1DLCQ_0HUG4bK0',
   owner: 'T0b0i7'
 };
+/* E-mail : copie des messages du formulaire de contact (EmailJS).
+   Crée un compte gratuit sur https://www.emailjs.com, puis renseigne :
+   - publicKey  : Account → API Keys
+   - serviceId  : Email Services → ton service Gmail (abattieucher@gmail.com)
+   - templateId : Email Templates → modèle avec les variables {{from_name}}, {{from_email}}, {{subject}}, {{message}} */
+window.EA_EMAIL = {
+  publicKey: '',
+  serviceId: '',
+  templateId: ''
+};

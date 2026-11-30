@@ -124,20 +124,46 @@
     }
     Promise.all(jobs).then(function (results) {
       var errors = results.filter(function (r) { return r && r.error; });
-      msg(errors.length ? 'Certaines images ont échoué : ' + errors[0].error.message : files.length + ' image(s) ajoutée(s).', !errors.length);
+      var txt = errors.length ? 'Certaines images ont échoué : ' + errors[0].error.message : files.length + ' image(s) ajoutée(s) à la médiathèque.';
+      msg(txt, !errors.length);
+      if (window.toast) {
+        if (errors.length) window.toast.error(txt);
+        else window.toast.success(txt, 'Médiathèque mise à jour');
+      }
       load();
-    }).catch(function (e) { msg('Téléversement impossible : ' + (e && e.message || e), false); });
+    }).catch(function (e) {
+      var errTxt = 'Téléversement impossible : ' + (e && e.message || e);
+      msg(errTxt, false);
+      if (window.toast) window.toast.error(errTxt);
+    });
   }
 
   function remove(id, path) {
-    if (!window.confirm('Supprimer cette image ?')) return;
-    var client = sb();
-    var p = path ? client.storage.from('media').remove([path]).catch(function () {}) : Promise.resolve();
-    p.then(function () { return client.from('portfolio_media').delete().eq('id', id); }).then(function (r) {
-      if (r && r.error) { msg('Suppression impossible : ' + r.error.message, false); return; }
-      msg('Image supprimée.', true);
-      load();
-    });
+    var doRemove = function () {
+      var client = sb();
+      var p = path ? client.storage.from('media').remove([path]).catch(function () {}) : Promise.resolve();
+      p.then(function () { return client.from('portfolio_media').delete().eq('id', id); }).then(function (r) {
+        if (r && r.error) {
+          msg('Suppression impossible : ' + r.error.message, false);
+          if (window.toast) window.toast.error('Suppression impossible : ' + r.error.message);
+          return;
+        }
+        msg('Image supprimée.', true);
+        if (window.toast) window.toast.danger('L’image a été supprimée de la médiathèque.', 'Image supprimée');
+        load();
+      });
+    };
+    if (window.ask) {
+      window.ask({
+        type: 'danger',
+        title: 'Supprimer cette image ?',
+        item: path ? path.split('/').pop() : 'Image #' + id,
+        message: 'Ce fichier sera retiré du stockage Supabase et de la galerie du projet.',
+        confirmText: 'Supprimer définitivement'
+      }, doRemove);
+    } else if (window.confirm('Supprimer cette image ?')) {
+      doRemove();
+    }
   }
 
   function bind() {

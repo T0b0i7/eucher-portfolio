@@ -385,19 +385,46 @@
     var row = state.categories.filter(function (category) { return category.id === id; })[0];
     if (!row) return;
     var kids = childrenOf(id).length;
-    if (kids) { showMsg('Veuillez d’abord supprimer les ' + kids + ' sous-catégories de « ' + row.name + ' ».', false); return; }
-    if (!window.confirm('Supprimer « ' + row.name + ' » ? Les projets classés dans cette catégorie perdront cette référence.')) return;
-    sb().from('portfolio_categories').delete().eq('id', id).then(function (result) {
-      if (result.error) { showMsg('Suppression impossible : ' + result.error.message, false); return; }
-      showMsg('Catégorie « ' + row.name + ' » supprimée.', true);
-      load();
-    });
+    if (kids) {
+      var warn = 'Veuillez d’abord supprimer les ' + kids + ' sous-catégories de « ' + row.name + ' ».';
+      showMsg(warn, false);
+      if (window.toast) window.toast.warning(warn);
+      return;
+    }
+    var doDelete = function () {
+      sb().from('portfolio_categories').delete().eq('id', id).then(function (result) {
+        if (result.error) {
+          showMsg('Suppression impossible : ' + result.error.message, false);
+          if (window.toast) window.toast.error('Suppression impossible : ' + result.error.message);
+          return;
+        }
+        showMsg('Catégorie « ' + row.name + ' » supprimée.', true);
+        if (window.toast) window.toast.danger('Catégorie « ' + row.name + ' » supprimée.');
+        load();
+      });
+    };
+    if (window.ask) {
+      window.ask({
+        type: 'danger',
+        title: 'Supprimer la catégorie ?',
+        item: row.name,
+        message: 'Les projets classés dans cette catégorie perdront cette référence.',
+        confirmText: 'Supprimer la catégorie'
+      }, doDelete);
+    } else if (window.confirm('Supprimer « ' + row.name + ' » ? Les projets classés dans cette catégorie perdront cette référence.')) {
+      doDelete();
+    }
   }
 
   function simpleInsert(table, payload, label) {
     sb().from(table).insert(payload).then(function (result) {
-      if (result.error) { showMsg('Ajout impossible : ' + result.error.message, false); return; }
+      if (result.error) {
+        showMsg('Ajout impossible : ' + result.error.message, false);
+        if (window.toast) window.toast.error('Ajout impossible : ' + result.error.message);
+        return;
+      }
       showMsg(label + ' ajouté avec succès.', true);
+      if (window.toast) window.toast.success(label + ' « ' + payload.name + ' » ajouté avec succès.');
       load();
     });
   }
@@ -414,12 +441,29 @@
     input.value = '';
   }
   function removeRow(table, id, label) {
-    if (!window.confirm('Supprimer ce ' + label + ' ? Les projets associés perdront ce tag.')) return;
-    sb().from(table).delete().eq('id', id).then(function (result) {
-      if (result.error) { showMsg('Suppression impossible : ' + result.error.message, false); return; }
-      showMsg(label + ' supprimé.', true);
-      load();
-    });
+    var doDelete = function () {
+      sb().from(table).delete().eq('id', id).then(function (result) {
+        if (result.error) {
+          showMsg('Suppression impossible : ' + result.error.message, false);
+          if (window.toast) window.toast.error('Suppression impossible : ' + result.error.message);
+          return;
+        }
+        showMsg(label + ' supprimé.', true);
+        if (window.toast) window.toast.danger(label.charAt(0).toUpperCase() + label.slice(1) + ' supprimé.');
+        load();
+      });
+    };
+    if (window.ask) {
+      window.ask({
+        type: 'danger',
+        title: 'Supprimer ce ' + label + ' ?',
+        item: label + ' #' + id,
+        message: 'Les projets associés perdront cette référence.',
+        confirmText: 'Supprimer'
+      }, doDelete);
+    } else if (window.confirm('Supprimer ce ' + label + ' ? Les projets associés perdront ce tag.')) {
+      doDelete();
+    }
   }
   function removeTag(id) { removeRow('portfolio_tags', id, 'tag'); }
   function removeTech(id) { removeRow('portfolio_technologies', id, 'technologie'); }
