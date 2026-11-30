@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="Prestations et services d’Eucher ABATTI : sites web, applications mobiles, API et accompagnement.">
+  <title translate="no">Prestations & Services — Eucher ABATTI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="assets/img/logo.png">
+  <script>(function(){try{var s=localStorage.getItem('ea_lang');var l=s==='en'||s==='fr'?s:((navigator.language||'fr').slice(0,2).toLowerCase()==='en'?'en':'fr');document.documentElement.lang=l}catch(e){}})()</script>
+  <link rel="stylesheet" href="assets/css/app.css?v=20261130a">
+  <link rel="stylesheet" href="assets/css/appearance.css?v=20261130a">
+  <script src="assets/js/appearance.js?v=20261126a"></script>
+  <script src="assets/js/config.js?v=20261130a"></script>
+  <style>
+    /* Page dédiée : on masque tout sauf la section services */
+    #home,#projects,#skills,#journey,#about,#blog,#shop,#contact{display:none!important}
+    .page-only{display:block}
+    header.gl-header,.gl-header{display:none}
+  </style>
+</head>
+<body>
+  <header style="position:sticky;top:0;z-index:50;background:rgba(5,5,5,.85);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <a href="index.html" style="display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:700;">
+      <img src="assets/img/logo.png" alt="Logo EA" style="height:32px;width:auto;">
+      <span>EUCHER ABATTI</span>
+    </a>
+    <a href="index.html" style="color:#e60012;text-decoration:none;font-weight:600;">← Retour au portfolio</a>
+  </header>
+
+  <main>
+    <section id="services" style="padding-top:40px;">
+      <div class="wrap">
+        <h2 class="title">Ce que je propose</h2>
+        <p class="lead">Des solutions sur mesure, du prototype à la mise en ligne.</p>
+        <div class="svg4" id="svGrid"></div>
+        <h3 class="ph">Ma façon de travailler</h3>
+        <ol class="steps" id="svSteps"></ol>
+        <a class="btn" href="index.html#contact">Démarrer un projet →</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Éléments requis par les scripts (masqués) -->
+  <div style="display:none" aria-hidden="true">
+    <button id="snd">♪ SON : OFF</button>
+    <div class="mq" id="mq1"><div class="mqt"></div></div>
+    <div class="mq" id="mq2"><div class="mqt"></div></div>
+    <div id="bgrid"></div><div id="bfilters"></div>
+    <div id="sgrid"></div><div id="sfilters"></div><div id="sdon"></div>
+    <div id="tlExp"></div><div id="tlEdu"></div>
+    <div id="jLang"></div><div id="jInt"></div>
+    <div id="aboutHook"></div><div id="aboutTxt"></div><div id="aboutProof"></div>
+    <div id="maint"></div><div id="avail"></div>
+    <nav><a href="#contact"></a><img class="logo" src="assets/img/logo.png"></nav>
+  </div>
+
+  <script src="assets/js/config.js?v=20261130a"></script>
+  <script src="assets/js/api.js?v=20261126a" defer></script>
+  <script src="assets/js/catalog.js?v=20261126a" defer></script>
+  <script src="assets/js/data.js?v=20261126a" defer></script>
+  <script src="assets/js/sections.js?v=20261126a" defer></script>
+  <script src="assets/js/remote.js?v=20261126a" defer></script>
+  <script src="assets/js/ui.js?v=20261126a" defer></script>
+  <script src="assets/js/effects.js?v=20261130a" defer></script>
+  <script>
+    // Force le rendu de la section services après chargement
+    window.addEventListener('load', function(){ if(typeof drawSv==='function') drawSv(); });
+  </script>
+</body>
+</html>
