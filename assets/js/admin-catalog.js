@@ -225,13 +225,28 @@
 
   function syncAll() {
     var client = sb();
-    if (!client || !client.functions) { msg('Edge Function indisponible (github-inventory).', false); return; }
+    if (!client || !client.functions) {
+      msg('Edge Function indisponible (github-inventory).', false);
+      if (window.toast) window.toast.warning('Edge Function github-inventory indisponible.');
+      return;
+    }
     msg('Synchronisation du catalogue en cours…', true);
+    if (window.toast) window.toast.info('Synchronisation du catalogue GitHub en cours…');
     client.functions.invoke('github-inventory', { body: {} }).then(function (r) {
-      if (r.error) { msg('Erreur lors de la synchronisation : ' + (r.error.message || r.error), false); return; }
+      if (r.error) {
+        var eMsg = 'Erreur lors de la synchronisation : ' + (r.error.message || r.error);
+        msg(eMsg, false);
+        if (window.toast) window.toast.error(eMsg);
+        return;
+      }
       msg('Synchronisation réussie ! Rechargement…', true);
+      if (window.toast) window.toast.success('Catalogue des dépôts GitHub synchronisé !');
       load();
-    }).catch(function (e) { msg('Synchronisation impossible : ' + (e && e.message || e), false); });
+    }).catch(function (e) {
+      var errTxt = 'Synchronisation impossible : ' + (e && e.message || e);
+      msg(errTxt, false);
+      if (window.toast) window.toast.error(errTxt);
+    });
   }
 
   function extractCover(row) {

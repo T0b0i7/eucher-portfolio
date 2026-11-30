@@ -52,6 +52,7 @@
     };
     if (typeof window.EA_ADMIN_SETTINGS === 'function') window.EA_ADMIN_SETTINGS(patch);
     if (typeof window.eaApplyAppearance === 'function') window.eaApplyAppearance();
+    if (window.toast) window.toast.success('Thème et apparence enregistrés avec succès', 'Apparence');
     if (reload) window.open('index.html', '_blank');
   }
   function syncPreview() {

@@ -88,15 +88,35 @@
 
   function sync(projectId) {
     var client = sb();
-    if (!client || !client.functions) { msg('Edge Function indisponible (déploie github-sync).', false); return; }
+    if (!client || !client.functions) {
+      msg('Edge Function indisponible (déploie github-sync).', false);
+      if (window.toast) window.toast.warning('Edge Function github-sync indisponible.');
+      return;
+    }
     msg('Synchronisation en cours…', true);
+    if (window.toast) window.toast.info('Synchronisation des commits GitHub en cours…');
     client.functions.invoke('github-sync', { body: { projectId: projectId } }).then(function (r) {
-      if (r.error) { msg('Synchronisation impossible : ' + (r.error.message || r.error), false); return; }
+      if (r.error) {
+        var eMsg = 'Synchronisation impossible : ' + (r.error.message || r.error);
+        msg(eMsg, false);
+        if (window.toast) window.toast.error(eMsg);
+        return;
+      }
       var d = r.data || {};
-      if (d.error) { msg('GitHub : ' + d.error, false); return; }
-      msg('Synchronisé : ' + d.repository + ' · ' + d.commits + ' commit(s).', true);
+      if (d.error) {
+        msg('GitHub : ' + d.error, false);
+        if (window.toast) window.toast.error('GitHub : ' + d.error);
+        return;
+      }
+      var okMsg = 'Synchronisé : ' + d.repository + ' · ' + d.commits + ' commit(s).';
+      msg(okMsg, true);
+      if (window.toast) window.toast.success(okMsg, 'GitHub synchronisé');
       load();
-    }).catch(function (e) { msg('Synchronisation impossible : ' + (e && e.message || e), false); });
+    }).catch(function (e) {
+      var errTxt = 'Synchronisation impossible : ' + (e && e.message || e);
+      msg(errTxt, false);
+      if (window.toast) window.toast.error(errTxt);
+    });
   }
 
   function bind() {

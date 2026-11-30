@@ -818,9 +818,10 @@ body.calm .card h3,body.calm .card .price,body.calm .card .pay,body.calm .sv h3,
 body.calm #home .name,body.calm .hero-photo{transform:none!important}
 @media(max-width:700px){.orbit{max-width:370px;height:390px}.orc{left:-40px;top:-19px;min-width:80px;padding:6px 10px;font-size:11.5px;border-radius:10px}.orc svg{height:18px;width:18px}}
 /* Essentiel par défaut : Zéo est visible; les autres extras restent masqués tant qu'ils ne sont pas activés dans Admin > Paramètres */
+body:not(.sh-intro) #intro{display:none!important}
 body:not(.sh-blog) #blog,body:not(.sh-blog) nav a[href="#blog"]{display:none!important}
-body:not(.sh-shop) #shop,body:not(.sh-shop) nav a[href="#shop"],body:not(.sh-shop) .don{display:none!important}
-body:not(.sh-svc) #services,body:not(.sh-svc) .brief{display:none!important}
+body:not(.sh-shop) #shop,body:not(.sh-shop) nav a[href="#shop"],body:not(.sh-shop) nav a[href="boutique.html"],body:not(.sh-shop) .don{display:none!important}
+body:not(.sh-svc) #services,body:not(.sh-svc) nav a[href="prestations.html"],body:not(.sh-svc) .brief{display:none!important}
 body:not(.sh-bot) #zeo,body:not(.sh-bot) #zp{display:none!important}
 body:not(.sh-pal) #palbtn,body:not(.sh-pal) #pal{display:none!important}
 /* Compétences par catégorie et parcours */

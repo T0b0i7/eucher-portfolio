@@ -1,7 +1,7 @@
 (function(){
 /* intro : boutons groupés, salutation selon l’heure, défilement verrouillé */
 var bs=document.querySelectorAll('#intro .btn');
-if(bs.length){var w=document.createElement('div');w.className='btns';bs[0].parentNode.insertBefore(w,bs[0]);bs.forEach(function(b){w.appendChild(b);b.addEventListener('click',function(){setTimeout(function(){document.body.style.overflow=''},760)})});document.body.style.overflow='hidden'}
+if(bs.length){var w=document.createElement('div');w.className='btns';bs[0].parentNode.insertBefore(w,bs[0]);bs.forEach(function(b){w.appendChild(b);b.addEventListener('click',function(){setTimeout(function(){document.body.style.overflow=''},760)})});if(document.body.classList.contains('sh-intro'))document.body.style.overflow='hidden'}
 var g0=document.querySelector('#intro .disp'),hr=new Date().getHours();
 /* salutation selon l’heure */
 var GREET=hr<6?'Bonne nuit':hr<17?'Bonjour':'Bonsoir';
