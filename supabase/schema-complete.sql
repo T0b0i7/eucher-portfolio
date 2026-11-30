@@ -200,56 +200,56 @@ begin
     momo=d->'set'->>'momo', donate_amounts=d->'set'->>'damounts'
   where id=1;
 
-  delete from public.projects;
+  delete from public.projects where true;
   insert into public.projects (id,name,description,description_en,category,status,tech,url,donate,donate_link,cover,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'n', x->>'d', x->'en'->>'d',
          x->>'cat', x->>'st', x->>'t', x->>'u', coalesce(x->>'don','Non')='Oui', x->>'dl', x->>'cover',
          row_number() over ()
   from jsonb_array_elements(coalesce(d->'projects','[]'::jsonb)) x;
 
-  delete from public.skills;
+  delete from public.skills where true;
   insert into public.skills (id,name,category,level,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'n', x->>'cat',
          coalesce((x->>'lv')::int,80), row_number() over ()
   from jsonb_array_elements(coalesce(d->'skills','[]'::jsonb)) x;
 
-  delete from public.experiences;
+  delete from public.experiences where true;
   insert into public.experiences (id,title,org,place,period,period_en,details,details_en,keywords,kpis,kpis_en,logo,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'t', x->>'o', x->>'l', x->>'p',
          x->'en'->>'p', x->>'d', x->'en'->>'d', x->>'s', x->>'k', x->'en'->>'k', x->>'logo',
          row_number() over ()
   from jsonb_array_elements(coalesce(d->'exp','[]'::jsonb)) x;
 
-  delete from public.education;
+  delete from public.education where true;
   insert into public.education (id,title,org,place,period,details,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'t', x->>'o', x->>'l', x->>'p',
          x->>'d', row_number() over ()
   from jsonb_array_elements(coalesce(d->'edu','[]'::jsonb)) x;
 
-  delete from public.posts;
+  delete from public.posts where true;
   insert into public.posts (id,title,category,tags,excerpt,body,status,published_on,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'t', x->>'cat', x->>'tags',
          x->>'ex', x->>'body', x->>'st', nullif(x->>'d','')::date, row_number() over ()
   from jsonb_array_elements(coalesce(d->'posts','[]'::jsonb)) x;
 
-  delete from public.products;
+  delete from public.products where true;
   insert into public.products (id,name,type,short,long,includes,price,currency,link,license,status,image,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'n', x->>'type', x->>'d',
          x->>'long', x->>'inc', nullif(x->>'price','')::numeric, coalesce(x->>'cur','FCFA'),
          x->>'link', x->>'lic', x->>'st', x->>'img', row_number() over ()
   from jsonb_array_elements(coalesce(d->'shop','[]'::jsonb)) x;
 
-  delete from public.services;
+  delete from public.services where true;
   insert into public.services (id,title,description,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'t', x->>'d', row_number() over ()
   from jsonb_array_elements(coalesce(d->'services','[]'::jsonb)) x;
 
-  delete from public.steps;
+  delete from public.steps where true;
   insert into public.steps (id,title,description,position)
   select coalesce((x->>'id')::int, row_number() over ()::int), x->>'t', x->>'d', row_number() over ()
   from jsonb_array_elements(coalesce(d->'steps','[]'::jsonb)) x;
 
-  delete from public.activity;
+  delete from public.activity where true;
   insert into public.activity (at,title,detail,icon,color)
   select to_timestamp((x->>'t')::bigint / 1000.0), x->>'a', x->>'b', x->>'i', x->>'c'
   from jsonb_array_elements(coalesce(d->'act','[]'::jsonb)) x;
