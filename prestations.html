@@ -42,6 +42,21 @@
         <a class="btn" href="index.html#contact">Démarrer un projet →</a>
       </div>
     </section>
+
+    <!-- Guard si les prestations sont désactivées dans le backoffice -->
+    <div id="svcUnavailable" style="position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(5,5,5,.85);backdrop-filter:blur(6px);">
+      <div style="max-width:480px;width:90%;text-align:center;padding:40px 32px;background:#141414;border:1px solid #2a2a2a;border-radius:16px;">
+        <div style="font-size:48px;margin-bottom:16px;">💼</div>
+        <h2 style="margin:0 0 12px;font-size:22px;color:#fff;">Prestations non affichées</h2>
+        <p style="margin:0 0 24px;font-size:14px;line-height:1.7;color:#aaa;">
+          Cette section est actuellement masquée sur le portfolio. Vous pouvez néanmoins me contacter directement pour discuter d’un projet ou d’une collaboration.
+        </p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+          <a href="index.html" class="btn alt" style="display:inline-block;margin-top:0;">← Retour au portfolio</a>
+          <a href="index.html#contact" class="btn" style="display:inline-block;margin-top:0;">Me contacter →</a>
+        </div>
+      </div>
+    </div>
   </main>
 
   <!-- Éléments requis par les scripts (masqués) -->
@@ -67,8 +82,17 @@
   <script src="assets/js/ui.js?v=20261126a" defer></script>
   <script src="assets/js/effects.js?v=20261130a" defer></script>
   <script>
-    // Force le rendu de la section services après chargement
-    window.addEventListener('load', function(){ if(typeof drawSv==='function') drawSv(); });
+    // Force le rendu de la section services ou affiche le guard si sh_svc est désactivé
+    window.addEventListener('DOMContentLoaded', function(){
+      if(!document.body.classList.contains('sh-svc')){
+        var svc=document.getElementById('services');
+        var unavail=document.getElementById('svcUnavailable');
+        if(svc) svc.style.display='none';
+        if(unavail) unavail.style.display='flex';
+        return;
+      }
+      if(typeof drawSv==='function') drawSv();
+    });
   </script>
 </body>
 </html>
