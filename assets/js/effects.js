@@ -96,6 +96,7 @@ var D18={
 'Accueil':'Home','Projets':'Projects','Compétences':'Skills','À propos':'About','Boutique':'Shop',
 'Développeur':'Developer','Développeur Full Stack':'Full Stack Developer','Développeur Full Stack Web et Mobile':'Full Stack Web and Mobile Developer',
 'Passionné par le code, l’innovation et les nouvelles technologies.':'Passionate about code, innovation and new technologies.',
+'I engineer reliable software architectures and AI-augmented web & mobile applications.':'I engineer reliable software architectures and AI-augmented web & mobile applications.',
 'Publié':'Published',
 'Code propre. Impact réel.':'Clean code. Real impact.','Code propre':'Clean code','Impact réel':'Real-world impact',
 'Explorer mon univers →':'Explore my world →','Me contacter':'Contact me','Innovation numérique':'Digital innovation',
