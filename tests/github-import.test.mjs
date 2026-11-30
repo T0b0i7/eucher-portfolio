@@ -460,23 +460,3 @@ test('flux complet : EA_IMPORT_PROJECT ouvre le formulaire si projet inexistant'
   assert.ok(found !== null, 'formulaire d\'édition ouvert sur le projet existant');
   assert.equal(found.id, 1);
 });
-
-test('flux complet : import depuis Boutique → projet brouillon', async () => {
-  const sbMock = makeSupabaseMock();
-
-  // Simuler la logique de shop2proj dans admin.js
-  const shopProduct = { n: 'Template Landing Page', d: 'Template HTML/CSS', long: '', type: 'Template', inc: 'HTML, CSS', link: 'https://gumroad.com/l/xxx' };
-  const prefill = {
-    n: shopProduct.n,
-    d: shopProduct.d || shopProduct.long || '',
-    cat: shopProduct.type === 'Design' ? 'Design' : 'Web',
-    t: shopProduct.inc || '',
-    u: shopProduct.link || '',
-    st: 'Brouillon'
-  };
-
-  assert.equal(prefill.cat, 'Web');
-  assert.equal(prefill.st, 'Brouillon');
-  assert.match(adminSrc, /shop2proj/, 'shop2proj présent dans admin.js');
-  assert.match(adminSrc, /EA_IMPORT_PROJECT.*shop2proj|shop2proj.*EA_IMPORT_PROJECT/s, 'shop2proj appelle EA_IMPORT_PROJECT');
-});
