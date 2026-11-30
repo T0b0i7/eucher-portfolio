@@ -47,14 +47,36 @@
     'Retour à l’accueil': 'Back to home',
     'Filtrer les projets': 'Filter projects',
     'Informations du projet': 'Project information',
-    'Technologies du projet': 'Project technologies'
+    'Technologies du projet': 'Project technologies',
+    'Voir le projet →': 'View project →',
+    'Statut du projet': 'Project status',
+    'Publié': 'Published',
+    'Rôle': 'Role',
+    'Statut': 'Status',
+    'Secteur': 'Sector',
+    'Conception et développement': 'Design and development',
+    'Finances personnelles': 'Personal finance',
+    'Productivité': 'Productivity',
+    'Immobilier': 'Real estate',
+    'Beauté et commerce': 'Beauty and commerce',
+    'Outils développeur': 'Developer tools',
+    'Cybersécurité citoyenne': 'Citizen cybersecurity',
+    'Sélecteur de langue': 'Language selector',
+    'Application mobile de gestion financière personnelle : portefeuilles multiples, suivi des transactions et statistiques pour piloter son budget au quotidien.': 'Personal finance app: multiple wallets, transaction tracking and statistics to manage your daily budget.',
+    'Cockpit de surveillance maritime : navires, alertes, inspections, rapports et bulletins, avec assistance IA et validation humaine.': 'Maritime monitoring cockpit for vessels, alerts, inspections, reports and bulletins, with AI assistance and human validation.',
+    'Application de test de dactylographie avec modes chronométré, citation et zen, clavier interactif, sons mécaniques et statistiques de précision.': 'Typing test app with timed, quote and zen modes, an interactive keyboard, mechanical sounds and accuracy stats.',
+    'Site immobilier complet : page d’accueil, catalogue de biens, journal éditorial et visite 3D générée à partir d’un plan.': 'Complete real estate website with a landing page, property catalogue, editorial journal and floor-plan-based 3D tour.',
+    'Site corporate multi-pages : accueil, à propos, services, projets, blog et contact, avec composants réutilisables et style unifié.': 'Multi-page corporate website covering home, about, services, projects, blog and contact, with reusable components and consistent styling.',
+    'Portfolio digital et catalogue produit pour une marque beauté : histoire, valeurs, produits phares et commande directe via WhatsApp.': 'Digital portfolio and product catalogue for a beauty brand, featuring its story, values, flagship products and direct WhatsApp ordering.',
+    'Template de portfolio personnalisable : structure modulaire, sections réutilisables et base de design system.': 'Customizable portfolio template with a modular structure, reusable sections and a design-system foundation.',
+    'Plateforme collaborative de signalement anonyme des menaces numériques au Bénin : arnaques, faux profils, harcèlement et hameçonnage.': 'Collaborative platform for anonymous reporting of digital threats in Benin, including scams, fake profiles, harassment and phishing.'
   };
 
   var ORIG_TEXT = new WeakMap();
-  var LANG = 'fr';
+  var LANG = 'en';
   try {
     var saved = localStorage.getItem('ea_lang');
-    LANG = saved === 'en' || saved === 'fr' ? saved : ((navigator.language || 'fr').slice(0, 2).toLowerCase() === 'en' ? 'en' : 'fr');
+    LANG = saved === 'fr' || saved === 'en' ? saved : 'en';
   } catch (e) {}
 
   function tr(s) {
@@ -65,6 +87,17 @@
     if (MAP[core]) return m[1] + MAP[core] + m[3];
     if (/^(\d+)\s+projets?\s+affiché/i.test(core)) {
       return m[1] + core.replace(/(\d+)\s+projets?\s+affichés?\s+sur\s+(\d+)/i, 'Showing $1 of $2 projects').replace(/(\d+)\s+projet\s+affiché\s+sur\s+(\d+)/i, 'Showing $1 of $2 project') + m[3];
+    }
+    if (/^(\d+)\s+projets?\s+publiés?$/i.test(core)) {
+      return m[1] + core.replace(/^(\d+)\s+projets?\s+publiés?$/i, function (_, n) {
+        return n + (Number(n) > 1 ? ' published projects' : ' published project');
+      }) + m[3];
+    }
+    if (/^Visuel du projet (.+)$/.test(core)) {
+      return m[1] + core.replace(/^Visuel du projet (.+)$/, 'Project visual — $1') + m[3];
+    }
+    if (/^Aperçu (\d+) du projet (.+)$/.test(core)) {
+      return m[1] + core.replace(/^Aperçu (\d+) du projet (.+)$/, 'Preview $1 of $2') + m[3];
     }
     return s;
   }
@@ -141,7 +174,7 @@
     box.setAttribute('aria-label', 'Sélecteur de langue');
     box.setAttribute('data-notr', '1');
     box.setAttribute('translate', 'no');
-    box.innerHTML = '<button type="button" data-l="fr" aria-pressed="true">FR</button><button type="button" data-l="en" aria-pressed="false">EN</button><span id="subLangLive" class="sr-only" aria-live="polite"></span>';
+    box.innerHTML = '<button type="button" data-l="fr" aria-pressed="false">FR</button><button type="button" data-l="en" aria-pressed="true">EN</button><span id="subLangLive" class="sr-only" aria-live="polite"></span>';
     box.addEventListener('click', function (e) {
       var b = e.target.closest('button[data-l]');
       if (b) setSubLang(b.getAttribute('data-l'));

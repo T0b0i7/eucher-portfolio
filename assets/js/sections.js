@@ -138,8 +138,8 @@ var hookKey=r?'hook_r':'hook_c';
 var aboutKey=r?'about_r':'about_c';
 var hook=p[hookKey]||S[hookKey];
 var about=p[aboutKey]||S[aboutKey];
-if(en){var ehook=p['en_'+hookKey];if(ehook&&String(ehook).trim())hook=ehook;else if(window.xl)hook=window.xl(hook);
-var eabout=p['en_'+aboutKey];if(eabout&&String(eabout).trim())about=eabout;else if(window.xl)about=window.xl(about);}
+if(en){var ehook=p['en_'+hookKey];if(ehook&&String(ehook).trim())hook=ehook;else if(window.trs)hook=window.trs(hook);
+var eabout=p['en_'+aboutKey];if(eabout&&String(eabout).trim())about=eabout;else if(window.trs)about=window.trs(about);}
 var h=document.getElementById('aboutHook');if(!h)return;h.textContent=hook;
 document.getElementById('aboutTxt').innerHTML=String(about).split(/\n{2,}/).map(function(x){return '<p>'+E(x.trim())+'</p>'}).join('');
 var pf=document.getElementById('aboutProof');if(pf&&!pf.children.length)pf.innerHTML=kfs(p.proof||S.proof);
