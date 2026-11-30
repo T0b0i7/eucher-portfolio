@@ -11,7 +11,7 @@ window.EA_SUPABASE = {
    - serviceId  : Email Services → ton service Gmail (abattieucher@gmail.com)
    - templateId : Email Templates → modèle avec les variables {{from_name}}, {{from_email}}, {{subject}}, {{message}} */
 window.EA_EMAIL = {
-  publicKey: '',
-  serviceId: '',
-  templateId: ''
+  publicKey: 'IQDZqG-zJTHBfmQTe',
+  serviceId: 'service_8y4ryan',
+  templateId: 'template_9bz7l7l'
 };
