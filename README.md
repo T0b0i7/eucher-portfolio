@@ -1,6 +1,6 @@
-# Portfolio d’Eucher ABATTI
+# Portfolio d’Eucher ABATTI (`TOBIDEV`)
 
-Portfolio rouge et noir avec animations, sons, blog, espace d’administration et pages projets détaillées.
+Portfolio **AI-Augmented & Agentic Software Engineer** au style rouge et noir (inspiré Persona 5), optimisé pour les recruteurs, multilingue (**anglais par défaut** avec bascule FR/EN), responsive mobile, avec fiches projets détaillées, galerie filtrable, CV imprimable, assistant Aether et espace d’administration connecté à Supabase.
 
 ## Contenu du dossier
 
@@ -39,9 +39,9 @@ Double-clique sur `index.html`. Une connexion internet est utile pour charger le
 
 ## Utiliser l’espace d’administration
 
-- Clique sur « 🔒 Connexion » en bas de page, ou appuie sur `Ctrl + Maj + A` (ou `Alt + Maj + A` : sur Chrome, `Ctrl + Maj + A` peut être réservé par le navigateur).
+- Clique sur l’icône discrète `🔒` en bas de page, ou appuie sur `Ctrl + Maj + A` (ou `Alt + Maj + A` : sur Chrome, `Ctrl + Maj + A` peut être réservé par le navigateur).
 - L’espace est protégé par une connexion GitHub via Supabase. Seuls les comptes présents dans la table `admins` de la base sont autorisés : le navigateur vérifie ton identité auprès du serveur, et la RLS refuse de toute façon l’écriture aux non-admins.
-- Menus, dans cet ordre : Tableau de bord, Projets, Blog, Boutique, Services, Parcours, Compétences, Profil, Messages, Paramètres.
+- Menus actifs du back-office (11 rubriques alignées sur le portfolio) : **Tableau de bord, Projets, Compétences, Parcours, Profil, Médiathèque, Catégories & Tags, Catalogue GitHub, Messages, Apparence, Paramètres**.
 - Le bouton « Mettre à jour le portfolio » enregistre et te ramène sur le site.
 - Quand tu es connecté, tes modifications sont enregistrées dans le navigateur puis poussées vers Supabase (avec un court délai). Le dernier contenu publié est ensuite servi à tous les visiteurs.
 - Paramètres, puis Exporter : télécharge un fichier JSON avec l’essentiel du contenu (profil, projets publiés, compétences, réglages).
@@ -68,11 +68,11 @@ Double-clique sur `index.html`. Une connexion internet est utile pour charger le
 - Dons : renseigne le lien de don et, si tu veux, ton texte Mobile Money dans Paramètres. Active ensuite « Dons » projet par projet depuis la fiche du projet dans l’admin.
 - Ne vends jamais d’éléments tirés de jeux ou de personnages dont tu n’as pas les droits.
 
-## Langues (français et anglais)
+## Langues (anglais par défaut / français)
 
-- Le sélecteur FR / EN se trouve dans le petit bloc en bas à droite, pas dans le menu. Le choix est mémorisé, et la langue du navigateur est détectée à la première visite.
-- Tout le portfolio public est traduit : textes, projets, articles, boutique, paiement, palette Ctrl+K et Aether, qui comprend alors les commandes en anglais.
-- Pour ton propre contenu (projets, articles, produits, services, parcours), l’admin a des champs « version anglaise » et un bouton « Traduire en anglais » qui prépare un brouillon à relire. Ce bouton n’est actif que si un service de traduction est disponible dans l’environnement d’exécution ; sinon, saisis la version anglaise à la main.
+- Le portfolio s’affiche **en anglais par défaut** (sauf préférence `ea_lang = fr` enregistrée dans le navigateur).
+- Le sélecteur **FR / EN** se trouve dans le petit bloc HUD en bas à droite. Le choix est mémorisé.
+- Tout le portfolio public est traduit : Hero, navigation, projets, compétences, parcours, à propos, contact, CV imprimable, palette `Ctrl+K` et Aether.
 - Pour ajouter une traduction à un texte fixe, ajoute une ligne dans l’objet `D18` (français : anglais) dans `assets/js/effects.js`.
 
 ## Bouton Payer
@@ -114,13 +114,14 @@ Double-clique sur `index.html`. Une connexion internet est utile pour charger le
 - Les six anciens projets fictifs (Relay, Atlas, Ledger, Nexus, Pulse, Orbit) ont disparu.
 - Un projet publié dans la base mais absent de `catalog.js` reste accessible par `project.html?project=<slug>` (l’API le résout) ; le catalogue ne sert que de secours hors connexion.
 
-## Sur mobile
+## Sur mobile (`320px–768px`)
 
-- La navigation passe par le menu burger à partir de 900 px ; les liens et boutons principaux ont une zone tactile d’au moins 44 px.
-- Le carrousel se balaie horizontalement au doigt ; les pastilles restent cliquables et le clavier (← / →) fonctionne toujours.
-- Le HUD (langue, mode sobre, section) et le bouton son deviennent compacts et ne masquent plus la fin de page.
-- L’intro, le formulaire de contact, la palette Ctrl+K, Aether et le CV occupent la largeur disponible ; le site ne déborde jamais horizontalement (vérifié de 360 à 1440 px).
-- Les fiches projet empilent le contenu, passent les technologies sur une colonne et transforment la galerie d’aperçus en carrousel horizontal à défilement aimanté.
+- La navigation passe par le menu burger à partir de 900 px ; tous les liens, filtres, boutons et pastilles respectent une zone tactile d’au moins 44 px.
+- Le Hero empile proprement le bloc titre, les CTA pleine largeur sous 420 px et le portrait ; le globe 3D des compétences s’adapte sans chevauchement (`340px` / `310px`).
+- Le fond racine `html` sombre, les calques GPU allégés sous `700px` et le déclenchement anticipé des animations au scroll empêchent tout flash ou zone blanche lors du défilement rapide.
+- Le carrousel se balaie horizontalement au doigt ; le HUD (langue, mode sobre) et le bouton son restent compacts sans masquer le pied de page.
+- Les fiches projet passent la carte statistique flottante en flux normal sous `520px`, les technologies sur une colonne et la galerie d’aperçus en défilement horizontal aimanté.
+- Dans `projects.html`, les champs de recherche et filtres utilisent `font-size: 16px` sur mobile pour éviter le zoom automatique d’iOS Safari.
 
 ## Ton CV dans le portfolio
 
@@ -136,10 +137,19 @@ Double-clique sur `index.html`. Une connexion internet est utile pour charger le
 - Logos : une pastille avec les initiales par défaut, ton logo EA pour le freelance. Dans Admin, Parcours, chaque expérience accepte une image de logo.
 - « À propos de moi » propose deux lectures : « Je recrute » et « J’ai un projet ». Les textes, les accroches et les chiffres se modifient dans Admin, Profil, avec leur version anglaise.
 
-## Essentiel par défaut
+## Essentiel par défaut (mode recruteur)
 
-- Services, Blog, Boutique et dons, orbite 3D et palette Ctrl+K sont masqués. Aether est visible par défaut et peut être masqué dans Admin, Paramètres, « Sections et extras ». Rien n’est supprimé.
-- L’écran d’accueil avec les trois choix (avec le son, sans son, mode sobre) s’affiche toujours.
+- **Accès direct** : l’écran d’intro plein écran (`sh_intro`) est désactivé par défaut pour afficher directement le Hero dès l’arrivée sur le site.
+- **Sections ciblées** : Services (`prestations.html`), Blog et Boutique sont masqués par défaut afin de garder le parcours fluide pour les recruteurs (*Projets → Compétences → Parcours → À propos → Contact*). Ils restent réactivables dans **Admin → Paramètres**.
+- Aether, le globe 3D et le sélecteur FR/EN sont actifs par défaut.
+
+## Tests
+
+```bash
+npm test
+```
+
+Exécute la suite de tests automatisés (`node --test "tests/*.test.mjs"`, 123 tests couvrant DOM, i18n, carrousel, galerie, fiches projets, back-office, synchronisation GitHub et schéma Supabase).
 
 ## Sécurité et base de données
 
