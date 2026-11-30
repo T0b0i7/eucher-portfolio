@@ -118,13 +118,14 @@ img{max-width:100%}
 }
 @media(max-width:560px){
   .gl-filters{grid-template-columns:1fr;padding:14px}
+  .gl-field input,.gl-field select{font-size:16px}
   .gl-advanced-toggle{display:flex;width:100%}
   .gl-advanced-fields:not([hidden]){display:contents}
   .gl-reset{width:100%}
   .gl-grid{grid-template-columns:1fr;gap:14px}
   .gl-card-image{height:170px}
   .gl-header{flex-wrap:wrap}
-  .gl-back{font-size:12px}
+  .gl-back{font-size:12px;min-height:44px;display:inline-flex;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){
   .gl-card,.gl-more,.gl-reset{transition:none}
