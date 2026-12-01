@@ -422,6 +422,7 @@ renderProjectCarousel();
     });
     window.EA_API_READY=true;
     document.body.dataset.dataSource='api';
+    if(window.eaNotifyNewProjects) window.eaNotifyNewProjects(P);
     renderProjectCarousel();
   },function(){
     document.body.dataset.dataSource='catalog';

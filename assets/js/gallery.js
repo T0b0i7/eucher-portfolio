@@ -308,6 +308,7 @@
       });
       if (reset) state.items = [];
       state.items = state.items.concat(items);
+      if (reset && page === 1 && window.eaNotifyNewProjects) window.eaNotifyNewProjects(state.items);
       state.total = Number(result.total || items.length);
       state.hasMore = !!result.hasMore;
       state.degraded = !!result.degraded;
