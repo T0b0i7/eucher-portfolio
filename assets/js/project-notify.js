@@ -6,7 +6,7 @@
   function injectStyle() {
     if (document.getElementById(STYLE_ID)) return;
     var css = ''
-      + '#ea-new-project{position:fixed;right:20px;bottom:20px;z-index:1200;width:min(360px,calc(100vw - 32px));'
+      + '#ea-new-project{position:fixed;right:20px;bottom:20px;z-index:150;width:min(360px,calc(100vw - 32px));'
       + 'background:linear-gradient(145deg,#141414,#0b0b0b);color:#fff;border:1px solid rgba(230,0,18,.45);'
       + 'border-left:4px solid #e60012;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.04);'
       + 'padding:16px 16px 14px;font-family:Inter,system-ui,-apple-system,sans-serif;transform:translateY(18px);opacity:0;'
@@ -25,7 +25,7 @@
       + '#ea-new-project .ea-np-btn.ghost{background:transparent;color:#e5e5e5;border:1px solid rgba(255,255,255,.14)}'
       + '#ea-new-project .ea-np-close{position:absolute;top:8px;right:8px;width:30px;height:30px;border:0;border-radius:8px;'
       + 'background:transparent;color:#9a9a9a;font-size:20px;line-height:1;cursor:pointer}'
-      + '#ea-new-project .ea-np-close:hover{color:#fff;background:rgba(255,255,255,.06)}'
+      + '#ea-new-project .ea-np-close:hover{color:#fff;background:rgba(255,255,255,.06)}#ea-new-project .ea-np-snooze:hover{color:#fff}'
       + '@media (max-width:640px){#ea-new-project{right:12px;left:12px;bottom:12px;width:auto}}';
     var style = document.createElement('style');
     style.id = STYLE_ID;
@@ -48,6 +48,13 @@
     return out.filter(function (v, i, a) { return a.indexOf(v) === i; });
   }
 
+  var SNOOZE_KEY = 'ea_project_notify_snooze_until';
+  function snoozeToday() {
+    try { var d = new Date(); d.setHours(23,59,59,999); localStorage.setItem(SNOOZE_KEY, String(d.getTime())); } catch (e) {}
+  }
+  function isSnoozed() {
+    try { var until = Number(localStorage.getItem(SNOOZE_KEY) || 0); return until > Date.now(); } catch (e) { return false; }
+  }
   function readSeen() {
     try { var raw = localStorage.getItem(KEY); var arr = raw ? JSON.parse(raw) : null; return Array.isArray(arr) ? arr : null; }
     catch (e) { return null; }
@@ -96,11 +103,13 @@
       + '<div class="ea-np-actions">'
       + '<a class="ea-np-btn primary" href="' + escapeAttr(projectUrl(project)) + '">Voir le projet</a>'
       + '<a class="ea-np-btn ghost" href="projects.html">Tous les projets</a>'
-      + '</div>';
+      + '</div>'
+      + '<button class="ea-np-snooze" type="button" style="margin-top:10px;background:none;border:0;color:#9a9a9a;font:500 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px">Ne plus me notifier aujourd\u2019hui</button>';
     document.body.appendChild(el);
     el.querySelector('.ea-np-close').addEventListener('click', function () { dismiss(el); });
+    el.querySelector('.ea-np-snooze').addEventListener('click', function () { snoozeToday(); dismiss(el); });
     requestAnimationFrame(function () { el.classList.add('on'); });
-    setTimeout(function () { dismiss(el); }, 12000);
+    setTimeout(function () { dismiss(el); }, 14000);
   }
 
   function notify(projects) {
@@ -109,6 +118,7 @@
     if (!slugs.length) return;
     var seen = readSeen();
     if (seen === null) { writeSeen(slugs); return; } // première visite : on mémorise, pas de notif
+    if (isSnoozed()) { writeSeen(slugs); return; }
     var seenMap = {};
     seen.forEach(function (s) { seenMap[s] = 1; });
     var fresh = list.filter(function (p) {
