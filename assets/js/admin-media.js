@@ -30,14 +30,14 @@
       + '<h3 style="margin-bottom:14px">Ajouter des images</h3>'
       + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end">'
       + '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span>Projet</span><select id="mediaProject" style="width:100%;min-width:0"></select></label>'
-      + '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span>Type</span><select id="mediaKind" style="width:100%;min-width:0"><option value="gallery">Galerie</option><option value="cover">Couverture</option></select></label>'
+      + '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span>Type d’image</span><select id="mediaKind" style="width:100%;min-width:0"><option value="gallery">Galerie — images supplémentaires (bas de fiche)</option><option value="cover">Couverture — image principale</option></select></label>'
       + '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span>Texte alternatif</span><input id="mediaAlt" placeholder="Description de l’image" style="width:100%;min-width:0"></label>'
       + '<label style="display:flex;flex-direction:column;gap:6px;min-width:0"><span>Fichiers</span><input id="mediaFiles" type="file" accept="image/*" multiple style="width:100%;min-width:0;padding:8px"></label>'
       + '</div>'
+      + '<p style="margin:10px 0 0;font-size:12px;color:var(--mu)">Choisis <b>Galerie</b> pour ajouter les images visibles en bas de la fiche projet (tu peux en sélectionner plusieurs d’un coup), ou <b>Couverture</b> pour l’image principale. Le type choisi s’applique à tous les fichiers téléversés.</p>'
       + '<div style="display:flex;justify-content:flex-end;margin-top:14px">'
       + '<button class="bt" type="button" data-media="upload">+ Téléverser les images</button>'
       + '</div></div>'
-      + '<div class="cd"><h3>Images du projet</h3><div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:12px">Chargement…</div></div>';
   }
 
   function load() {
@@ -124,12 +124,15 @@
     }
     Promise.all(jobs).then(function (results) {
       var errors = results.filter(function (r) { return r && r.error; });
-      var txt = errors.length ? 'Certaines images ont échoué : ' + errors[0].error.message : files.length + ' image(s) ajoutée(s) à la médiathèque.';
+      var kindLabel = kind === 'cover' ? 'couverture' : 'galerie';
+      var txt = errors.length ? 'Certaines images ont \u00e9chou\u00e9 : ' + errors[0].error.message : files.length + ' image(s) ajout\u00e9e(s) en ' + kindLabel + '.';
       msg(txt, !errors.length);
       if (window.toast) {
         if (errors.length) window.toast.error(txt);
-        else window.toast.success(txt, 'Médiathèque mise à jour');
+        else window.toast.success(txt, 'M\u00e9diath\u00e8que mise \u00e0 jour');
       }
+      var fileInput = byId('mediaFiles'); if (fileInput) fileInput.value = '';
+      var altInput = byId('mediaAlt'); if (altInput) altInput.value = '';
       load();
     }).catch(function (e) {
       var errTxt = 'Téléversement impossible : ' + (e && e.message || e);
