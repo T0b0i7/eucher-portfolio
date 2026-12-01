@@ -414,7 +414,7 @@ renderProjectCarousel();
       var tech=Array.isArray(x.t)?x.t.slice():String(x.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
       return {
         n:x.n,c:'web',cat:x.cat||'',d:x.d||'',role:x.role||'',st:'Publié',sec:x.sec||'',
-        long:x.long||x.d||'',f:Array.isArray(x.f)?x.f:[],t:tech,m:i,u:x.u||'',preview:'',cover:'',
+        long:x.long||x.d||'',f:Array.isArray(x.f)?x.f:[],t:tech,m:i,u:x.u||'',preview:x.preview||x.cover||'',cover:x.cover||'',
         don:false,dl:'',slug:x.slug||(window.eaSlug?window.eaSlug(x.n):''),
         repo:x.repo||'',repo_visible:!!x.repo_visible,demo_visible:x.demo_visible!==false,
         impact:Array.isArray(x.impact)?x.impact:[]

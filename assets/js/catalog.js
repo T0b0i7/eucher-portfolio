@@ -161,6 +161,8 @@
 
   function eaProjectArt(project){
     var p=project||{};
+    var cover=String(p.cover||p.cover_url||'').trim();
+    if(/^https?:\/\//i.test(cover)||/^data:image\//i.test(cover)||/^(?:\.\/)?assets\//i.test(cover)) return cover;
     var name=String(p.n||p.name||'Projet');
     var cat=String(p.cat||p.category||p.c||'');
     var ini=artInitials(name);

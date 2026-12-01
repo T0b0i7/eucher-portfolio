@@ -224,7 +224,7 @@
 
     var image = document.createElement('div');
     image.className = 'gl-card-image';
-    var visual = art({ n: project.n, cat: project.cat });
+    var visual = art({ n: project.n, cat: project.cat, cover: project.cover || project.cover_url || '' });
     if (visual) image.style.backgroundImage = 'url("' + String(visual).replace(/"/g, '%22') + '")';
     if (project.cat) {
       var badge = document.createElement('span');

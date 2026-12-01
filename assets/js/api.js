@@ -160,6 +160,12 @@
           sort_order: item.sort_order || 0
         };
       });
+      var cover = '';
+      for (var mi = 0; mi < media.length; mi += 1) {
+        if (media[mi].kind === 'cover' && media[mi].url) { cover = media[mi].url; break; }
+      }
+      if (!cover && row.cover) cover = row.cover;
+      if (!cover && row.cover_url) cover = row.cover_url;
       return {
         id: row.id,
         slug: row.slug,
@@ -169,6 +175,8 @@
         cat: categories.length ? categories[0].name : '',
         categories: categories,
         tags: tags,
+        cover: cover,
+        preview: row.preview || row.preview_url || cover,
         sec: row.sector || '',
         role: row.role || '',
         st: row.status,
