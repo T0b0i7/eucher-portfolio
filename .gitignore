@@ -15,6 +15,9 @@ Thumbs.db
 # Espace de travail des agents (scratch, jetable)
 .superpowers/
 
+# Caches de rendu Hyperframes
+.hyperframes/
+
 .vercel
 .env*
 supabase/.temp/

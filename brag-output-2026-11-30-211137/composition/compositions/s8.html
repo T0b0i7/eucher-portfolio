@@ -1,0 +1,40 @@
+<template>
+<style>
+@font-face{font-family:'Anton';font-weight:400;font-style:normal;font-display:block;src:url('assets/fonts/Anton-400-latin.woff2') format('woff2')}
+#root{position:absolute;inset:0;background:#0a0a0a;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
+#s8-bg{position:absolute;inset:0}
+#s8-bgword{position:absolute;left:0;right:0;top:52%;margin-top:-.4em;text-align:center;font-family:Anton,sans-serif;font-size:26vw;line-height:1;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.08);white-space:nowrap}
+#s8-glow{position:absolute;left:50%;top:50%;width:1500px;height:1500px;margin:-750px 0 0 -750px;background:radial-gradient(circle,rgba(230,0,18,.24),transparent 62%)}
+#s8-big{position:absolute;left:0;right:0;top:16%;text-align:center;font-family:Anton,sans-serif;font-size:120px;line-height:.98;letter-spacing:1px;text-shadow:5px 5px 0 #000;transform:rotate(-6deg)}
+#s8-big em{font-style:normal;color:#e60012}
+#s8-card{position:absolute;left:50%;top:47%;width:820px;margin-left:-410px;background:#f3f3f3;color:#0b0b0b;border:3px solid #090909;box-shadow:16px 16px 0 #e60012;padding:30px 40px}
+#s8-card h3{font-family:Anton,sans-serif;font-size:46px;margin:0 0 6px;color:#0b0b0b}
+#s8-card .role{font-family:Oswald,sans-serif;font-size:20px;letter-spacing:.14em;text-transform:uppercase;color:#8a000b;margin:0 0 18px}
+#s8-card .ln{display:flex;justify-content:space-between;font-family:Inter,sans-serif;font-size:19px;padding:7px 0;border-bottom:2px solid rgba(0,0,0,.12)}
+#s8-card .ln b{color:#e60012;font-weight:600}
+#s8-fin{position:absolute;left:0;right:0;bottom:5%;display:flex;flex-direction:column;align-items:center;gap:12px}
+#s8-fin .logo{width:96px;height:96px}
+#s8-fin .logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 30px rgba(230,0,18,.6))}
+#s8-fin .tb{font-family:Anton,sans-serif;font-size:52px;letter-spacing:6px;color:#fff}
+#s8-fin .tb i{font-style:normal;color:#e60012}
+#s8-fin .sl{font-family:Oswald,sans-serif;font-size:24px;letter-spacing:.3em;text-transform:uppercase;color:#ddd}
+</style>
+<div id="root" data-composition-id="s8" data-width="1920" data-height="1080">
+  <div id="s8-bg" class="clip" data-start="0" data-duration="6.55"><div id="s8-glow"></div><div id="s8-bgword" data-layout-allow-occlusion data-layout-allow-overflow>TOBIDEV</div></div>
+  <div id="s8-b" class="clip" data-start="0.45" data-duration="6.10"><div id="s8-big">Let’s Build<br><em>Together</em></div></div>
+  <div id="s8-c" class="clip" data-start="1.90" data-duration="4.65"><div id="s8-card"><h3>Eucher ABATTI</h3><div class="role">AI-Augmented &amp; Agentic Software Engineer</div><div class="ln"><span>Email</span><b>abattieucher@gmail.com</b></div><div class="ln"><span>Localisation</span><b>Porto-Novo, Bénin</b></div><div class="ln"><span>Slogan</span><b>Code propre. Impact réel.</b></div></div></div>
+  <div id="s8-f" class="clip" data-start="4.40" data-duration="2.15"><div id="s8-fin"><div class="logo"><img src="assets/img/logo.png" alt="Logo EA"></div><div class="tb">TOBI<i>DEV</i></div><div class="sl">Code propre. Impact réel.</div></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s8-bg",{opacity:0},{opacity:1,duration:.45,ease:"power2.out"},0);
+tl.fromTo("#s8-bgword",{scale:1.12,opacity:0},{scale:1,opacity:1,duration:1.2,ease:"expo.out"},0);
+tl.fromTo("#s8-big",{y:70,opacity:0,skewY:5},{y:0,opacity:1,skewY:0,duration:.55,ease:"power4.out"},0.45);
+tl.fromTo("#s8-card",{y:70,opacity:0,scale:.95},{y:0,opacity:1,scale:1,duration:.5,ease:"power4.out"},1.90);
+tl.fromTo("#s8-fin .logo",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.45,ease:"back.out(1.8)"},4.40);
+tl.fromTo("#s8-fin .tb",{y:24,opacity:0},{y:0,opacity:1,duration:.4,ease:"power3.out"},4.75);
+tl.fromTo("#s8-fin .sl",{opacity:0,y:16},{opacity:1,y:0,duration:.5,ease:"power3.out"},5.05);
+tl.to("#s8-big",{y:-12,duration:1.6,ease:"power2.inOut"},3.20);
+window.__timelines["s8"] = tl;
+</script>
+</template>

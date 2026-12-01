@@ -1,0 +1,39 @@
+<template>
+<style>
+@font-face{font-family:'Anton';font-weight:400;font-style:normal;font-display:block;src:url('assets/fonts/Anton-400-latin.woff2') format('woff2')}
+#root{position:absolute;inset:0;background:#0a0a0a;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
+#s1-bg{position:absolute;inset:0}
+#s1-glow{position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;background:radial-gradient(circle,rgba(230,0,18,.22),transparent 65%)}
+#s1-bgword{position:absolute;left:0;right:0;top:52%;margin-top:-.4em;text-align:center;font-family:Anton,sans-serif;font-size:34vw;line-height:1;letter-spacing:12px;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.09);white-space:nowrap}
+#s1-logo{position:absolute;left:50%;top:25%;width:190px;height:190px;margin:-95px 0 0 -95px}
+#s1-logo-in{position:absolute;inset:0}
+#s1-logo img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 40px rgba(230,0,18,.65))}
+#s1-ring{position:absolute;inset:-26px;border:3px solid #e60012;border-radius:50%;opacity:.5}
+#s1-name{position:absolute;left:0;right:0;top:46%;text-align:center;font-family:Anton,sans-serif;font-size:118px;line-height:.95;letter-spacing:2px}
+#s1-name .red{color:#e60012}
+#s1-name span{display:inline-block}
+#s1-sl{position:absolute;left:0;right:0;top:68%;display:flex;justify-content:center}
+#s1-slogan{padding:14px 30px 10px;background:#f3f3f3;color:#0b0b0b;border:3px solid #090909;box-shadow:12px 12px 0 #e60012;font-family:Anton,sans-serif;font-size:52px;white-space:nowrap}
+#s1-sub{position:absolute;left:0;right:0;top:80%;text-align:center;font-family:Oswald,sans-serif;font-size:30px;letter-spacing:.34em;text-transform:uppercase;color:#ddd}
+</style>
+<div id="root" data-composition-id="s1" data-width="1920" data-height="1080">
+  <div id="s1-bg" class="clip" data-start="0" data-duration="8.74"><div id="s1-glow"></div><div id="s1-bgword" data-layout-allow-overflow>CODE</div></div>
+  <div id="s1-logo" class="clip" data-start="0.20" data-duration="8.54"><div id="s1-logo-in"><div id="s1-ring"></div><img src="assets/img/logo.png" alt="Logo EA"></div></div>
+  <div id="s1-nm" class="clip" data-start="1.60" data-duration="7.14"><div id="s1-name"><span>E</span><span>u</span><span>c</span><span>h</span><span>e</span><span>r</span><span> </span><span class="red">A</span><span class="red">B</span><span class="red">A</span><span class="red">T</span><span class="red">T</span><span class="red">I</span></div></div>
+  <div id="s1-sl" class="clip" data-start="4.60" data-duration="4.14"><div id="s1-slogan">Code propre. Impact réel.</div></div>
+  <div id="s1-sb" class="clip" data-start="5.90" data-duration="2.84"><div id="s1-sub">AI-Augmented &amp; Agentic Software Engineer</div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s1-bg",{opacity:0},{opacity:1,duration:.5,ease:"power2.out"},0);
+tl.fromTo("#s1-bgword",{scale:1.18,opacity:0},{scale:1,opacity:1,duration:1.4,ease:"expo.out"},0);
+tl.fromTo("#s1-glow",{scale:.6,opacity:0},{scale:1,opacity:1,duration:1.6,ease:"power2.out"},0);
+tl.fromTo("#s1-logo-in",{scale:.4,opacity:0},{scale:1,opacity:1,duration:.45,ease:"back.out(1.6)"},0.20);
+tl.to("#s1-ring",{rotation:360,duration:8,ease:"none"},0.30);
+tl.fromTo("#s1-name span",{opacity:0,y:26,filter:"blur(6px)"},{opacity:1,y:0,filter:"blur(0px)",duration:.26,stagger:.11,ease:"power3.out"},1.60);
+tl.fromTo("#s1-slogan",{scale:.5,opacity:0,rotation:-14},{scale:1,opacity:1,rotation:-3,duration:.4,ease:"back.out(2)"},4.60);
+tl.fromTo("#s1-sub",{opacity:0,y:18},{opacity:1,y:0,duration:.5,ease:"power3.out"},5.90);
+tl.to("#s1-slogan",{y:-14,duration:1.2,ease:"power2.inOut"},6.40);
+window.__timelines["s1"] = tl;
+</script>
+</template>

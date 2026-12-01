@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Eucher ABATTI — Motion Design Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Oswald:wght@400;600&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --red:#e60012;--red2:#ff2a3a;--black:#050507;--dark:#0b0b10;
+    --white:#f5f5f7;--muted:#9a9aa6;--accent:#ffffff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--black);color:var(--white);font-family:'Inter',sans-serif}
+  #stage{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 20% 30%,#1a0508 0%,#050507 60%)}
+  canvas#particles{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+  #progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--red),var(--red2));width:0%;z-index:100;box-shadow:0 0 12px var(--red);transition:width .1s linear}
+
+  .scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:0;transform:scale(1.04);transition:opacity 1.2s cubic-bezier(.22,1,.36,1),transform 1.2s cubic-bezier(.22,1,.36,1);pointer-events:none;padding:40px 20px}
+  .scene.active{opacity:1;transform:scale(1);pointer-events:auto}
+
+  .eyebrow{font-family:'Oswald',sans-serif;font-size:clamp(12px,1.2vw,16px);letter-spacing:.35em;text-transform:uppercase;color:var(--red);margin-bottom:18px;opacity:0;transform:translateY(20px)}
+  .scene.active .eyebrow{animation:fadeUp .9s .2s forwards}
+  .title-xl{font-family:'Anton',sans-serif;font-size:clamp(48px,11vw,160px);line-height:.9;letter-spacing:-.02em;text-transform:uppercase;opacity:0;transform:translateY(40px)}
+  .scene.active .title-xl{animation:fadeUp 1.1s .35s forwards}
+  .title-lg{font-family:'Anton',sans-serif;font-size:clamp(36px,7vw,96px);line-height:1;letter-spacing:-.01em;text-transform:uppercase;opacity:0;transform:translateY(30px)}
+  .scene.active .title-lg{animation:fadeUp 1s .3s forwards}
+  .subtitle{font-size:clamp(16px,2vw,26px);color:var(--muted);max-width:720px;margin-top:24px;line-height:1.5;opacity:0;transform:translateY(20px)}
+  .scene.active .subtitle{animation:fadeUp .9s .6s forwards}
+  .line{width:0;height:2px;background:var(--red);margin:28px auto 0;box-shadow:0 0 16px var(--red)}
+  .scene.active .line{animation:growLine 1s .5s forwards}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+  @keyframes growLine{to{width:120px}}
+
+  .logo-wrap{position:relative;width:120px;height:120px;margin-bottom:30px;opacity:0;transform:scale(.6)}
+  .scene.active .logo-wrap{animation:logoIn 1.2s .1s forwards}
+  .logo-wrap img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 30px var(--red))}
+  .logo-ring{position:absolute;inset:-20px;border:2px solid var(--red);border-radius:50%;opacity:.4;animation:spin 8s linear infinite}
+  @keyframes logoIn{to{opacity:1;transform:scale(1)}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* Project cards */
+  .proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;max-width:1000px;width:92%;margin-top:30px}
+  .proj-card{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(230,0,18,.25);border-radius:16px;padding:28px 24px;text-align:left;opacity:0;transform:translateY(40px);backdrop-filter:blur(8px);position:relative;overflow:hidden}
+  .scene.active .proj-card{animation:cardIn .8s forwards}
+  .scene.active .proj-card:nth-child(1){animation-delay:.4s}
+  .scene.active .proj-card:nth-child(2){animation-delay:.55s}
+  .scene.active .proj-card:nth-child(3){animation-delay:.7s}
+  .scene.active .proj-card:nth-child(4){animation-delay:.85s}
+  @keyframes cardIn{to{opacity:1;transform:translateY(0)}}
+  .proj-card h3{font-family:'Oswald',sans-serif;font-size:20px;margin-bottom:8px;color:var(--white)}
+  .proj-card p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:12px}
+  .proj-card .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .proj-card .tag{font-size:11px;letter-spacing:.1em;color:var(--red);text-transform:uppercase;padding:3px 8px;border:1px solid rgba(230,0,18,.3);border-radius:4px}
+
+  /* Skills groups */
+  .skill-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:1000px;width:92%;margin-top:30px}
+  .skill-group{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:18px;opacity:0;transform:translateY(30px)}
+  .scene.active .skill-group{animation:fadeUp .8s forwards}
+  .scene.active .skill-group:nth-child(1){animation-delay:.3s}
+  .scene.active .skill-group:nth-child(2){animation-delay:.45s}
+  .scene.active .skill-group:nth-child(3){animation-delay:.6s}
+  .scene.active .skill-group:nth-child(4){animation-delay:.75s}
+  .scene.active .skill-group:nth-child(5){animation-delay:.9s}
+  .scene.active .skill-group:nth-child(6){animation-delay:1.05s}
+  .skill-group h4{font-family:'Oswald',sans-serif;font-size:14px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:10px}
+  .skill-group .items{display:flex;flex-wrap:wrap;gap:6px}
+  .skill-group .item{font-size:12px;padding:4px 10px;background:rgba(255,255,255,.06);border-radius:4px;color:var(--white)}
+
+  /* Stats */
+  .stats{display:flex;gap:50px;margin-top:40px;flex-wrap:wrap;justify-content:center}
+  .stat{opacity:0;transform:translateY(30px)}
+  .scene.active .stat{animation:fadeUp .8s forwards}
+  .scene.active .stat:nth-child(1){animation-delay:.4s}
+  .scene.active .stat:nth-child(2){animation-delay:.55s}
+  .scene.active .stat:nth-child(3){animation-delay:.7s}
+  .scene.active .stat:nth-child(4){animation-delay:.85s}
+  .stat .num{font-family:'Anton',sans-serif;font-size:clamp(48px,8vw,96px);color:var(--red);line-height:1}
+  .stat .lbl{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+
+  /* Experience timeline */
+  .exp-list{max-width:900px;width:92%;margin-top:30px;text-align:left}
+  .exp-item{padding:16px 0;border-bottom:1px solid rgba(255,255,255,.08);opacity:0;transform:translateX(-30px)}
+  .scene.active .exp-item{animation:slideIn .7s forwards}
+  .scene.active .exp-item:nth-child(1){animation-delay:.3s}
+  .scene.active .exp-item:nth-child(2){animation-delay:.45s}
+  .scene.active .exp-item:nth-child(3){animation-delay:.6s}
+  .scene.active .exp-item:nth-child(4){animation-delay:.75s}
+  @keyframes slideIn{to{opacity:1;transform:translateX(0)}}
+  .exp-item .role{font-family:'Oswald',sans-serif;font-size:18px;color:var(--white)}
+  .exp-item .org{font-size:13px;color:var(--red);margin-top:2px}
+  .exp-item .period{font-size:12px;color:var(--muted);margin-top:2px}
+  .exp-item .desc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+  /* Outro */
+  .outro-cta{margin-top:40px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center;opacity:0}
+  .scene.active .outro-cta{animation:fadeUp .9s 1s forwards}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 28px;border-radius:999px;background:var(--red);color:#fff;text-decoration:none;font-weight:600;font-size:15px;border:none;cursor:pointer;transition:transform .2s,box-shadow .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(230,0,18,.4)}
+  .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.3);color:#fff}
+
+  #controls{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:12px;z-index:100;background:rgba(0,0,0,.5);backdrop-filter:blur(12px);padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.1)}
+  #controls button{background:transparent;border:1px solid rgba(255,255,255,.2);color:#fff;padding:8px 16px;border-radius:999px;cursor:pointer;font-size:13px;transition:background .2s}
+  #controls button:hover{background:rgba(230,0,18,.3);border-color:var(--red)}
+  #time{font-family:monospace;font-size:12px;color:var(--muted);align-self:center;margin-left:8px}
+
+  .shard{position:absolute;width:40vw;height:40vw;background:radial-gradient(circle,rgba(230,0,18,.18),transparent 70%);filter:blur(60px);pointer-events:none}
+  .shard.s1{top:-10%;left:-10%}
+  .shard.s2{bottom:-15%;right:-10%}
+  .bgword{position:absolute;font-family:'Anton',sans-serif;font-size:clamp(120px,30vw,400px);color:rgba(255,255,255,.03);letter-spacing:-.04em;pointer-events:none;user-select:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="particles"></canvas>
+  <div class="shard s1"></div>
+  <div class="shard s2"></div>
+  <div id="progress"></div>
+
+  <!-- Scene 0: Intro -->
+  <section class="scene" id="s0">
+    <div class="bgword" style="top:10%;left:-5%">CODE</div>
+    <div class="logo-wrap"><div class="logo-ring"></div><img src="assets/img/logo.png" alt="Logo EA"></div>
+    <h1 class="title-xl">Eucher<br><span style="color:var(--red)">ABATTI</span></h1>
+    <p class="subtitle">AI-Augmented &amp; Agentic Software Engineer</p>
+    <div class="line"></div>
+  </section>
+
+  <!-- Scene 1: Statement -->
+  <section class="scene" id="s1">
+    <div class="bgword" style="bottom:-5%;right:-5%">IMPACT</div>
+    <p class="eyebrow">Beyond Code</p>
+    <h2 class="title-lg">Engineering<br>Digital Possibilities</h2>
+    <p class="subtitle">Code propre. Impact réel.<br>Ingénieur logiciel spécialisé dans l'IA augmentée, les systèmes agents et l'architecture logicielle.</p>
+  </section>
+
+  <!-- Scene 2: Projects -->
+  <section class="scene" id="s2">
+    <div class="bgword" style="top:5%;left:-8%">BUILD</div>
+    <p class="eyebrow">Projets phares</p>
+    <h2 class="title-lg">Mes Projets</h2>
+    <div class="proj-grid" id="projGrid"></div>
+  </section>
+
+  <!-- Scene 3: Skills -->
+  <section class="scene" id="s3">
+    <div class="bgword" style="bottom:-8%;left:-5%">SKILLS</div>
+    <p class="eyebrow">Compétences</p>
+    <h2 class="title-lg">Ma boîte à outils</h2>
+    <div class="skill-groups" id="skillGroups"></div>
+  </section>
+
+  <!-- Scene 4: Stats -->
+  <section class="scene" id="s4">
+    <div class="bgword" style="top:0;right:-10%">GROW</div>
+    <p class="eyebrow">Parcours</p>
+    <h2 class="title-lg">En chiffres</h2>
+    <div class="stats">
+      <div class="stat"><div class="num" data-target="10">0</div><div class="lbl">Clients actifs</div></div>
+      <div class="stat"><div class="num" data-target="87">0</div><div class="lbl">% temps recherche en moins</div></div>
+      <div class="stat"><div class="num" data-target="7">0</div><div class="lbl">Modules métiers</div></div>
+      <div class="stat"><div class="num" data-target="500">0</div><div class="lbl">Documents indexés</div></div>
+    </div>
+  </section>
+
+  <!-- Scene 5: Experience -->
+  <section class="scene" id="s5">
+    <div class="bgword" style="bottom:-10%;right:-8%">JOURNEY</div>
+    <p class="eyebrow">Parcours professionnel</p>
+    <h2 class="title-lg">Expérience</h2>
+    <div class="exp-list" id="expList"></div>
+  </section>
+
+  <!-- Scene 6: Outro -->
+  <section class="scene" id="s6">
+    <div class="bgword" style="top:5%;left:-5%">HELLO</div>
+    <p class="eyebrow">Let's Build Together</p>
+    <h2 class="title-xl">Parlons<br><span style="color:var(--red)">de votre projet</span></h2>
+    <p class="subtitle">abattieucher@gmail.com · github.com/eucherabatti · linkedin.com/in/eucher-abatti</p>
+    <div class="outro-cta">
+      <a class="btn" href="mailto:abattieucher@gmail.com">Envoyer un message</a>
+      <a class="btn ghost" href="index.html">Voir le portfolio</a>
+    </div>
+  </section>
+
+  <div id="controls">
+    <button id="playBtn">▶ Play</button>
+    <button id="pauseBtn">⏸ Pause</button>
+    <button id="restartBtn">↺ Restart</button>
+    <span id="time">0:00 / 1:20</span>
+  </div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script>
+// ---------- Particles ----------
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let W,H,particles=[];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();window.addEventListener('resize',resize);
+for(let i=0;i<90;i++)particles.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,r:Math.random()*1.6+0.4,a:Math.random()*.6+.2});
+function drawParticles(){
+  ctx.clearRect(0,0,W,H);
+  for(const p of particles){
+    p.x+=p.vx;p.y+=p.vy;
+    if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(230,0,18,${p.a})`;ctx.fill();
+  }
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+      const d=Math.hypot(dx,dy);
+      if(d<130){ctx.strokeStyle=`rgba(230,0,18,${(1-d/130)*.18})`;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke()}
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+// ---------- Projects (from real data) ----------
+const projGrid=document.getElementById('projGrid');
+const projects=(window.P&&window.P.length)?window.P.slice(0,4):[];
+const projColors=['web','mobile','ia','design'];
+projects.forEach((p,i)=>{
+  const card=document.createElement('div');
+  card.className='proj-card';
+  const tags=(p.t&&p.t.length?p.t.slice(0,3):[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  card.innerHTML=`<h3>${p.n}</h3><p>${p.d}</p><div class="tags">${tags}</div>`;
+  projGrid.appendChild(card);
+});
+// Fallback if no projects loaded
+if(!projects.length){
+  const fallback=[
+    {n:'HUB_DATASYS',d:'Plateforme de gestion documentaire avec RBAC et délégation temporaire.',t:['React','Node.js','RBAC']},
+    {n:'IMONA',d:'Plateforme immobilière avec intégration Figma et Agile.',t:['React','Next.js','Figma']},
+    {n:'IAM Paul Hazoumé',d:'Système IAM à 5 rôles hiérarchiques pour institut.',t:['Web','Mobile','IAM']},
+    {n:'Fintech Web3',d:'Plateformes fintech internationales et CMS.',t:['Web3','Fintech','API']}
+  ];
+  fallback.forEach(p=>{
+    const card=document.createElement('div');
+    card.className='proj-card';
+    const tags=p.t.map(t=>`<span class="tag">${t}</span>`).join('');
+    card.innerHTML=`<h3>${p.n}</h3><p>${p.d}</p><div class="tags">${tags}</div>`;
+    projGrid.appendChild(card);
+  });
+}
+
+// ---------- Skills (grouped) ----------
+const skillGroups=document.getElementById('skillGroups');
+const skills=window.SEED_SKILLS||[];
+const byCat={};
+skills.forEach(s=>{if(!byCat[s.cat])byCat[s.cat]=[];byCat[s.cat].push(s.n)});
+Object.keys(byCat).forEach(cat=>{
+  const g=document.createElement('div');
+  g.className='skill-group';
+  g.innerHTML=`<h4>${cat}</h4><div class="items">${byCat[cat].map(s=>`<span class="item">${s}</span>`).join('')}</div>`;
+  skillGroups.appendChild(g);
+});
+
+// ---------- Experience ----------
+const expList=document.getElementById('expList');
+const exps=window.SEED_EXP||[];
+exps.forEach(e=>{
+  const item=document.createElement('div');
+  item.className='exp-item';
+  item.innerHTML=`<div class="role">${e.t}</div><div class="org">${e.o} · ${e.l}</div><div class="period">${e.p}</div><div class="desc">${(e.d||'').replace(/\n/g,'<br>')}</div>`;
+  expList.appendChild(item);
+});
+
+// ---------- Timeline ----------
+const DURATION=80;
+const scenes=[0,8,20,35,50,62,72];
+const sceneEls=scenes.map((_,i)=>document.getElementById('s'+i));
+let t=0,playing=false,last=0,raf=null;
+const progress=document.getElementById('progress');
+const timeEl=document.getElementById('time');
+
+function fmt(s){const m=Math.floor(s/60);const sec=Math.floor(s%60);return m+':'+(sec<10?'0':'')+sec}
+
+function update(){
+  progress.style.width=(t/DURATION*100)+'%';
+  timeEl.textContent=fmt(t)+' / '+fmt(DURATION);
+  let idx=0;
+  for(let i=0;i<scenes.length;i++){if(t>=scenes[i])idx=i;else break}
+  sceneEls.forEach((el,i)=>el.classList.toggle('active',i===idx));
+  if(idx===4){
+    document.querySelectorAll('.stat .num').forEach(n=>{
+      if(n.dataset.done)return;
+      const target=+n.dataset.target;
+      const start=performance.now();
+      const dur=1400;
+      function step(now){
+        const p=Math.min(1,(now-start)/dur);
+        const eased=1-Math.pow(1-p,3);
+        n.textContent=Math.round(target*eased);
+        if(p<1)requestAnimationFrame(step);else n.dataset.done='1';
+      }
+      requestAnimationFrame(step);
+    });
+  }
+}
+
+function tick(now){
+  if(!playing){last=now;raf=requestAnimationFrame(tick);return}
+  const dt=(now-last)/1000;last=now;
+  t=Math.min(DURATION,t+dt);
+  update();
+  if(t>=DURATION){playing=false}
+  raf=requestAnimationFrame(tick);
+}
+raf=requestAnimationFrame(tick);
+
+document.getElementById('playBtn').onclick=()=>{if(t>=DURATION)t=0;playing=true};
+document.getElementById('pauseBtn').onclick=()=>{playing=false};
+document.getElementById('restartBtn').onclick=()=>{
+  t=0;
+  document.querySelectorAll('.stat .num').forEach(n=>{n.dataset.done='';n.textContent='0'});
+  sceneEls.forEach(el=>el.classList.remove('active'));
+  playing=true;
+};
+update();
+</script>
+</body>
+</html>

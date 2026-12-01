@@ -1,0 +1,42 @@
+<template>
+<style>
+@font-face{font-family:'Anton';font-weight:400;font-style:normal;font-display:block;src:url('assets/fonts/Anton-400-latin.woff2') format('woff2')}
+#root{position:absolute;inset:0;background:#0a0a0a;overflow:hidden;font-family:Inter,sans-serif;color:#fff}
+#s4-bg{position:absolute;inset:0}
+#s4-glow{position:absolute;left:8%;top:88%;width:1100px;height:1100px;margin:-550px 0 0 -550px;background:radial-gradient(circle,rgba(230,0,18,.20),transparent 65%)}
+#s4-bgword{position:absolute;left:0;right:0;top:50%;margin-top:-.4em;text-align:center;font-family:Anton,sans-serif;font-size:24vw;line-height:1;letter-spacing:6px;color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.07);white-space:nowrap}
+#s4-hd{position:absolute;left:0;right:0;top:4%;display:flex;flex-direction:column;align-items:center;gap:14px}
+#s4-title{padding:13px 30px 9px;background:#f3f3f3;color:#0b0b0b;border:3px solid #090909;box-shadow:12px 12px 0 #e60012;font-family:Anton,sans-serif;font-size:66px}
+#s4-lead{font-family:Oswald,sans-serif;font-size:30px;color:#ddd}
+#s4-grid{position:absolute;left:0;right:0;top:30%;display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:0 130px}
+.s4-g{background:#141414;border:3px solid #3a0007;padding:20px 22px}
+.s4-g h4{font-family:Oswald,sans-serif;font-size:17px;letter-spacing:.2em;text-transform:uppercase;color:#e60012;margin:0 0 12px}
+.s4-g .it{display:flex;flex-wrap:wrap;gap:8px}
+.s4-g .it span{font-size:15px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);padding:5px 11px;color:#fff}
+#s4-note{position:absolute;left:0;right:0;bottom:5%;text-align:center}
+#s4-note i{display:inline-block;background:#fff;color:#000;border:3px solid #000;box-shadow:8px 8px 0 #e60012;font-family:Anton,sans-serif;font-style:normal;font-size:34px;padding:10px 26px}
+</style>
+<div id="root" data-composition-id="s4" data-width="1920" data-height="1080">
+  <div id="s4-bg" class="clip" data-start="0" data-duration="13.10"><div id="s4-glow"></div><div id="s4-bgword" data-layout-allow-occlusion data-layout-allow-overflow>SKILLS</div></div>
+  <div id="s4-h" class="clip" data-start="0.40" data-duration="12.70"><div id="s4-hd"><div id="s4-title">Mes Compétences</div><div id="s4-lead">Un ensemble d’outils pour donner vie à mes idées.</div></div></div>
+  <div id="s4-grid">
+  <div id="s4-g1" class="s4-g clip" data-start="1.86" data-duration="11.24"><h4>Frontend &amp; Mobile</h4><div class="it"><span>React</span><span>Next.js</span><span>TypeScript</span><span>React Native</span></div></div>
+  <div id="s4-g2" class="s4-g clip" data-start="2.31" data-duration="10.79"><h4>Backend &amp; API</h4><div class="it"><span>PHP</span><span>Laravel</span><span>Python</span><span>Django</span><span>Node.js</span></div></div>
+  <div id="s4-g3" class="s4-g clip" data-start="2.76" data-duration="10.34"><h4>Bases de données</h4><div class="it"><span>MySQL</span><span>PostgreSQL</span></div></div>
+  <div id="s4-g4" class="s4-g clip" data-start="7.66" data-duration="5.44"><h4>Sécurité &amp; IAM</h4><div class="it"><span>RBAC</span><span>IAM</span><span>JWT</span><span>2FA</span><span>Audit logs</span></div></div>
+  <div id="s4-g5" class="s4-g clip" data-start="8.11" data-duration="4.99"><h4>DevOps &amp; Outils</h4><div class="it"><span>Docker</span><span>Git</span><span>CI/CD</span></div></div>
+  <div id="s4-g6" class="s4-g clip" data-start="8.56" data-duration="4.54"><h4>AI Engineering</h4><div class="it"><span>AI Integration</span><span>Agentic Development</span></div></div>
+  </div>
+  <div id="s4-n" class="clip" data-start="11.00" data-duration="2.10"><div id="s4-note"><i>Compétences = Possibilités</i></div></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+tl.fromTo("#s4-bg",{opacity:0},{opacity:1,duration:.4,ease:"power2.out"},0);
+tl.fromTo("#s4-bgword",{scale:1.1,opacity:0},{scale:1,opacity:1,duration:1.1,ease:"expo.out"},0);
+tl.fromTo("#s4-hd",{y:50,opacity:0},{y:0,opacity:1,duration:.5,ease:"power4.out"},0.40);
+const gs=["#s4-g1","#s4-g2","#s4-g3","#s4-g4","#s4-g5","#s4-g6"],gt=[1.86,2.31,2.76,7.66,8.11,8.56];
+gs.forEach(function(s,i){ tl.fromTo(s+" > *",{y:34,opacity:0},{y:0,opacity:1,duration:.42,ease:"power3.out",stagger:.05},gt[i]); });
+tl.fromTo("#s4-note i",{scale:.5,opacity:0,rotation:-8},{scale:1,opacity:1,rotation:-3,duration:.45,ease:"back.out(2)"},11.00);
+window.__timelines["s4"] = tl;
+</script>
+</template>
