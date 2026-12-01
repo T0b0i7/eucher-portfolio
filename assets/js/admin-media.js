@@ -88,7 +88,9 @@
         + '<span style="position:absolute;top:8px;left:8px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:700;text-transform:uppercase;background:' + (isCover ? 'var(--ac)' : 'rgba(59,130,246,0.9)') + ';color:#fff">' + esc(isCover ? 'Couverture' : 'Galerie') + '</span>'
         + '</div>'
         + '<figcaption style="padding:10px 12px;font-size:12px;color:#d0d0dc;flex:1">' + esc(m.alt || 'Sans description') + '</figcaption>'
-        + '<div style="padding:0 12px 12px"><button class="bt gh sm" type="button" data-media="remove" data-id="' + esc(m.id) + '" data-path="' + esc(m.storage_path || '') + '" style="width:100%;justify-content:center">Supprimer</button></div></figure>';
+        + '<div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px">'
+        + '<button class="bt sm" type="button" data-media="setkind" data-id="' + esc(m.id) + '" data-kind="' + (isCover ? 'gallery' : 'cover') + '" style="width:100%;justify-content:center">' + (isCover ? 'Mettre en galerie' : 'Définir comme couverture') + '</button>'
+        + '<button class="bt gh sm" type="button" data-media="remove" data-id="' + esc(m.id) + '" data-path="' + esc(m.storage_path || '') + '" style="width:100%;justify-content:center">Supprimer</button></div></figure>';
     }).join('') : '<small style="color:var(--mu)">Aucune image pour ce projet.</small>';
   }
 
@@ -141,6 +143,23 @@
     });
   }
 
+  function setKind(id, kind) {
+    var client = sb();
+    if (!client || !id) return;
+    client.from('portfolio_media').update({ kind: kind }).eq('id', id).then(function (r) {
+      if (r && r.error) {
+        msg('Mise à jour impossible : ' + r.error.message, false);
+        if (window.toast) window.toast.error('Mise à jour impossible : ' + r.error.message);
+        return;
+      }
+      msg(kind === 'cover' ? 'Image définie comme couverture.' : 'Image remise en galerie.', true);
+      if (window.toast) window.toast.success(kind === 'cover' ? 'Couverture mise à jour.' : 'Image remise en galerie.', 'Médiathèque');
+      load();
+    }).catch(function (e) {
+      msg('Mise à jour impossible : ' + (e && e.message || e), false);
+    });
+  }
+
   function remove(id, path) {
     var doRemove = function () {
       var client = sb();
@@ -176,8 +195,10 @@
     root.addEventListener('click', function (event) {
       var button = event.target.closest('[data-media]');
       if (!button) return;
-      if (button.getAttribute('data-media') === 'upload') upload();
-      else if (button.getAttribute('data-media') === 'remove') remove(button.getAttribute('data-id'), button.getAttribute('data-path'));
+      var act = button.getAttribute('data-media');
+      if (act === 'upload') upload();
+      else if (act === 'remove') remove(button.getAttribute('data-id'), button.getAttribute('data-path'));
+      else if (act === 'setkind') setKind(button.getAttribute('data-id'), button.getAttribute('data-kind'));
     });
     var select = byId('mediaProject');
     if (select) select.addEventListener('change', renderMedia);

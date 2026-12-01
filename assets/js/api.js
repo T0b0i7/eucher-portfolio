@@ -166,6 +166,11 @@
       }
       if (!cover && row.cover) cover = row.cover;
       if (!cover && row.cover_url) cover = row.cover_url;
+      if (!cover) {
+        for (var gi = 0; gi < media.length; gi += 1) {
+          if (media[gi].url) { cover = media[gi].url; break; }
+        }
+      }
       return {
         id: row.id,
         slug: row.slug,
