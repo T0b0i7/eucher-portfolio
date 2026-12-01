@@ -85,26 +85,35 @@
     setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 350);
   }
 
-  function show(project, count) {
+  function show(fresh) {
     injectStyle();
     var old = document.getElementById('ea-new-project');
     if (old) old.remove();
-    var name = projectName(project);
-    var more = count > 1 ? ' <span style="color:#ff4d5a;font-weight:700">+' + (count - 1) + ' autre' + (count - 1 > 1 ? 's' : '') + '</span>' : '';
+    var names = fresh.map(projectName);
+    var count = names.length;
+    var title = count > 1 ? 'Nouveaux projets ajoutés !' : 'Nouveau projet ajouté !';
+    var kicker = count > 1 ? 'Nouveaux projets' : 'Nouveau projet';
+    var nameHtml = names.map(function(n){ return '<strong style="color:#fff">' + escapeHtml(n) + '</strong>'; });
+    if (nameHtml.length > 1) { var last = nameHtml.pop(); nameHtml = nameHtml.join(', ') + ' et ' + last; } else { nameHtml = nameHtml[0] || ''; }
+    var text = count > 1
+      ? 'Les projets ' + nameHtml + ' viennent d’être ajoutés au portfolio. Viens les découvrir.'
+      : 'Le projet ' + nameHtml + ' vient d’être ajouté au portfolio. Viens le découvrir.';
+    var primaryHref = count === 1 ? projectUrl(fresh[0]) : 'projects.html';
+    var primaryLabel = count === 1 ? 'Voir le projet' : 'Voir les projets';
     var el = document.createElement('aside');
     el.id = 'ea-new-project';
     el.setAttribute('role', 'status');
     el.setAttribute('aria-live', 'polite');
     el.innerHTML = ''
-      + '<button class="ea-np-close" type="button" aria-label="Fermer">\u00d7</button>'
-      + '<div class="ea-np-kicker"><span class="ea-np-dot"></span>Nouveau projet</div>'
-      + '<p class="ea-np-title">Nouveau projet ajout\u00e9 !</p>'
-      + '<p class="ea-np-text"><strong style="color:#fff">' + escapeHtml(name) + '</strong>' + more + ' vient d\u2019\u00eatre ajout\u00e9 au portfolio. Viens le d\u00e9couvrir.</p>'
+      + '<button class="ea-np-close" type="button" aria-label="Fermer">×</button>'
+      + '<div class="ea-np-kicker"><span class="ea-np-dot"></span>' + kicker + '</div>'
+      + '<p class="ea-np-title">' + title + '</p>'
+      + '<p class="ea-np-text">' + text + '</p>'
       + '<div class="ea-np-actions">'
-      + '<a class="ea-np-btn primary" href="' + escapeAttr(projectUrl(project)) + '">Voir le projet</a>'
+      + '<a class="ea-np-btn primary" href="' + escapeAttr(primaryHref) + '">' + primaryLabel + '</a>'
       + '<a class="ea-np-btn ghost" href="projects.html">Tous les projets</a>'
       + '</div>'
-      + '<button class="ea-np-snooze" type="button" style="margin-top:10px;background:none;border:0;color:#9a9a9a;font:500 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px">Ne plus me notifier aujourd\u2019hui</button>';
+      + '<button class="ea-np-snooze" type="button" style="margin-top:10px;background:none;border:0;color:#9a9a9a;font:500 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px">Ne plus me notifier aujourd’hui</button>';
     document.body.appendChild(el);
     el.querySelector('.ea-np-close').addEventListener('click', function () { dismiss(el); });
     el.querySelector('.ea-np-snooze').addEventListener('click', function () { snoozeToday(); dismiss(el); });
@@ -131,7 +140,7 @@
       return slug && !seenMap[slug];
     });
     writeSeen(slugs);
-    if (fresh.length) show(fresh[fresh.length - 1], fresh.length);
+    if (fresh.length) show(fresh);
   }
 
   window.eaNotifyNewProjects = notify;
