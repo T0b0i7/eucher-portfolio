@@ -2,6 +2,14 @@
 
 Portfolio **AI-Augmented & Agentic Software Engineer** au style rouge et noir (inspiré Persona 5), optimisé pour les recruteurs, multilingue (**anglais par défaut** avec bascule FR/EN), responsive mobile, avec fiches projets détaillées, galerie filtrable, CV imprimable, assistant Aether et espace d’administration connecté à Supabase.
 
+## Vidéo motion design
+
+Vidéo de présentation du portfolio (80 s, 1920×1080, style Persona 5 — Anton, rouge `#e60012` sur noir) :
+
+[![Vidéo motion design du portfolio TOBIDEV](assets/img/logo.png)](assets/vid/eucher_abatti_v2_light.mp4)
+
+▶️ **[Lire la vidéo — `assets/vid/eucher_abatti_v2_light.mp4`](assets/vid/eucher_abatti_v2_light.mp4)**
+
 ## Contenu du dossier
 
 - `index.html` : la page principale du site (structure HTML uniquement).
