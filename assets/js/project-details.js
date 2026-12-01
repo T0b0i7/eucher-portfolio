@@ -70,13 +70,13 @@
     return fallback;
   }
 
-  /* N'accepte que des visuels locaux : data URI d'image ou chemin assets/.
-     Une URL distante est ignorée pour ne jamais charger d'image externe. */
+  /* Accepte data URI, chemins assets/ locaux, et URLs http(s) (Supabase Storage, etc.). */
   function safeImage(value) {
     var source = text(value).trim();
     if (!source) return '';
     if (/^data:image\//i.test(source)) return source;
     if (/^(?:\.\/)?assets\//i.test(source)) return source;
+    if (/^https?:\/\//i.test(source)) return source;
     return '';
   }
 
