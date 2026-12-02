@@ -63,10 +63,10 @@
     var select = byId('mediaProject');
     if (!select) return;
     var current = select.value;
-    select.innerHTML = state.projects.map(function (p) {
+    select.innerHTML = '<option value="">\u2014 Tous les projets (dossiers) \u2014</option>' + state.projects.map(function (p) {
       return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>';
     }).join('');
-    if (current) select.value = current;
+    select.value = current && current !== '' ? current : '';
   }
 
   function renderMedia() {
@@ -82,8 +82,7 @@
     var grid = byId('mediaGrid');
     if (!grid) return;
     var project = currentProject();
-    var list = state.media.filter(function (m) { return !project || m.project_id === project.id; });
-    grid.innerHTML = list.length ? list.map(function (m) {
+    function fig(m) {
       var isCover = m.kind === 'cover';
       return '<figure style="margin:0;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:#16161c;overflow:hidden;display:flex;flex-direction:column">'
         + '<div style="position:relative;background:#0a0a0e">'
@@ -94,7 +93,18 @@
         + '<div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px">'
         + '<button class="bt sm" type="button" data-media="setkind" data-id="' + esc(m.id) + '" data-kind="' + (isCover ? 'gallery' : 'cover') + '" style="width:100%;justify-content:center">' + (isCover ? 'Mettre en galerie' : 'Définir comme couverture') + '</button>'
         + '<button class="bt gh sm" type="button" data-media="remove" data-id="' + esc(m.id) + '" data-path="' + esc(m.storage_path || '') + '" style="width:100%;justify-content:center">Supprimer</button></div></figure>';
-    }).join('') : '<small style="color:var(--mu)">Aucune image pour ce projet.</small>';
+    }
+    if (project) {
+      var list = state.media.filter(function (m) { return m.project_id === project.id; });
+      grid.innerHTML = list.length ? list.map(fig).join('') : '<small style="color:var(--mu)">Aucune image pour ce projet.</small>';
+    } else {
+      var groups = state.projects.map(function (p) {
+        var imgs = state.media.filter(function (m) { return m.project_id === p.id; });
+        if (!imgs.length) return '';
+        return '<div style="grid-column:1/-1;margin:14px 0 2px"><h4 style="margin:0;font:700 14px/1.2 Inter,system-ui,sans-serif;color:#fff">\ud83d\udcc1 ' + esc(p.title) + ' <span style="color:#9a9a9a;font-weight:500">(' + imgs.length + ' image' + (imgs.length > 1 ? 's' : '') + ')</span></h4></div>' + imgs.map(fig).join('');
+      }).join('');
+      grid.innerHTML = groups || '<small style="color:var(--mu)">Aucune image.</small>';
+    }
   }
 
   function safeName(name) {
@@ -107,9 +117,9 @@
     box.style.display = 'block';
     box.innerHTML = '<div style="font:700 13px/1.2 Inter,system-ui,sans-serif;margin-bottom:10px;color:#fff">Progression du téléchargement</div>'
       + items.map(function (it) {
-        var color = it.status === 'done' ? '#22c55e' : it.status === 'error' ? '#ef4444' : '#e60012';
-        var pct = it.status === 'done' ? 100 : it.status === 'error' ? 100 : it.status === 'db' ? 85 : it.status === 'upload' ? 55 : 8;
-        var label = it.status === 'done' ? 'Terminé' : it.status === 'error' ? ('Échec : ' + (it.error || '')) : it.status === 'db' ? 'Enregistrement…' : it.status === 'upload' ? 'Téléversement…' : 'En attente…';
+        var color = it.status === 'skip' ? '#9a9a9a' : it.status === 'done' ? '#22c55e' : it.status === 'error' ? '#ef4444' : '#e60012';
+        var pct = it.status === 'skip' ? 100 : it.status === 'done' ? 100 : it.status === 'error' ? 100 : it.status === 'db' ? 85 : it.status === 'upload' ? 55 : 8;
+        var label = it.status === 'skip' ? 'Déjà présente \u2014 ignoré' : it.status === 'done' ? 'Terminé' : it.status === 'error' ? ('Échec : ' + (it.error || '')) : it.status === 'db' ? 'Enregistrement…' : it.status === 'upload' ? 'Téléversement…' : 'En attente…';
         return '<div style="margin-bottom:10px">'
           + '<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#d0d0dc;margin-bottom:4px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it.name) + '</span><span style="color:' + color + ';font-weight:600;white-space:nowrap">' + esc(label) + '</span></div>'
           + '<div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + color + ';transition:width .25s ease"></div></div>'
@@ -129,12 +139,22 @@
     if (btn) { btn.disabled = true; btn.textContent = 'Téléversement…'; }
     var items = [];
     for (var i = 0; i < files.length; i += 1) items.push({ name: files[i].name, status: 'pending', error: '' });
+    var existing = {};
+    state.media.forEach(function (m) {
+      if (m.project_id !== project.id || !m.storage_path) return;
+      var parts = String(m.storage_path).split('-');
+      var fname = parts.length > 2 ? parts.slice(2).join('-') : String(m.storage_path).split('/').pop();
+      existing[fname] = 1;
+    });
     renderProgress(items);
 
     var jobs = [];
     for (var j = 0; j < files.length; j += 1) {
       (function (file, index) {
-        var path = 'projects/' + project.slug + '/' + Date.now() + '-' + index + '-' + safeName(file.name);
+        var fname = safeName(file.name);
+        if (existing[fname]) { items[index].status = 'skip'; renderProgress(items); return; }
+        existing[fname] = 1;
+        var path = 'projects/' + project.slug + '/' + Date.now() + '-' + index + '-' + fname;
         items[index].status = 'upload'; renderProgress(items);
         var p = client.storage.from('media').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' }).then(function (up) {
           if (up.error) throw up.error;
@@ -164,14 +184,17 @@
       var errors = results.filter(function (r) { return r && r.error; });
       var okCount = results.length - errors.length;
       var kindLabel = kind === 'cover' ? 'couverture' : 'galerie';
+      var skipped = items.filter(function (x) { return x.status === 'skip'; }).length;
+      var total = results.length + skipped;
       var txt;
-      if (!errors.length) txt = okCount + ' image' + (okCount > 1 ? 's' : '') + ' téléversée' + (okCount > 1 ? 's' : '') + ' en ' + kindLabel + ' avec succès.';
-      else if (okCount) txt = okCount + '/' + results.length + ' image(s) téléversée(s) en ' + kindLabel + ', ' + errors.length + ' échec(s).';
+      if (!errors.length && !okCount && skipped) txt = 'Aucune nouvelle image : ' + skipped + ' doublon(s) déjà présent(s) pour ce projet.';
+      else if (!errors.length) txt = okCount + ' image' + (okCount > 1 ? 's' : '') + ' téléversée' + (okCount > 1 ? 's' : '') + ' en ' + kindLabel + ' avec succès.' + (skipped ? ' ' + skipped + ' doublon(s) ignoré(s).' : '');
+      else if (okCount) txt = okCount + '/' + total + ' image(s) téléversée(s) en ' + kindLabel + ', ' + errors.length + ' échec(s)' + (skipped ? ', ' + skipped + ' doublon(s) ignoré(s)' : '') + '.';
       else txt = 'Aucune image téléversée : ' + (errors[0] && errors[0].error && errors[0].error.message ? errors[0].error.message : 'erreur inconnue');
       msg(txt, !errors.length);
       if (window.toast) {
-        if (!errors.length) window.toast.success(txt, 'Téléversement terminé');
-        else if (okCount) window.toast.warning(txt, 'Téléversement partiel');
+        if (!errors.length && okCount) window.toast.success(txt, 'Téléversement terminé');
+        else if (okCount || skipped) window.toast.warning(txt, 'Téléversement partiel');
         else window.toast.error(txt, 'Téléversement échoué');
       }
       if (btn) { btn.disabled = false; btn.textContent = '+ Téléverser les images'; }
