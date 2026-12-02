@@ -113,9 +113,12 @@
       + '<a class="ea-np-btn primary" href="' + escapeAttr(primaryHref) + '">' + primaryLabel + '</a>'
       + '<a class="ea-np-btn ghost" href="projects.html">Tous les projets</a>'
       + '</div>'
+      + '<button class="ea-np-ack" type="button" style="margin-top:10px;background:#e60012;border:0;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;cursor:pointer;padding:8px 14px;border-radius:9px">J\u2019ai lu</button>'
       + '<button class="ea-np-snooze" type="button" style="margin-top:10px;background:none;border:0;color:#9a9a9a;font:500 12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:underline;text-underline-offset:2px">Ne plus me notifier aujourd’hui</button>';
     document.body.appendChild(el);
     el.querySelector('.ea-np-close').addEventListener('click', function () { dismiss(el); });
+    var ack = el.querySelector('.ea-np-ack');
+    if (ack) ack.addEventListener('click', function () { dismiss(el); });
     el.querySelector('.ea-np-snooze').addEventListener('click', function () { snoozeToday(); dismiss(el); });
     requestAnimationFrame(function () { el.classList.add('on'); });
     setTimeout(function () { dismiss(el); }, 14000);

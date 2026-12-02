@@ -63,8 +63,10 @@
     var select = byId('mediaProject');
     if (!select) return;
     var current = select.value;
+    var counts = {};
+    state.media.forEach(function (m) { counts[m.project_id] = (counts[m.project_id] || 0) + 1; });
     select.innerHTML = '<option value="">\u2014 Tous les projets (dossiers) \u2014</option>' + state.projects.map(function (p) {
-      return '<option value="' + esc(p.id) + '">' + esc(p.title) + '</option>';
+      return '<option value="' + esc(p.id) + '">' + esc(p.title) + ' (' + (counts[p.id] || 0) + ' image' + ((counts[p.id] || 0) > 1 ? 's' : '') + ')</option>';
     }).join('');
     select.value = current && current !== '' ? current : '';
   }
@@ -96,7 +98,8 @@
     }
     if (project) {
       var list = state.media.filter(function (m) { return m.project_id === project.id; });
-      grid.innerHTML = list.length ? list.map(fig).join('') : '<small style="color:var(--mu)">Aucune image pour ce projet.</small>';
+      var head = '<div style="grid-column:1/-1;margin:0 0 2px"><h4 style="margin:0;font:700 14px/1.2 Inter,system-ui,sans-serif;color:#fff\">\ud83d\udcc1 ' + esc(project.title) + ' <span style="color:#9a9a9a;font-weight:500">(' + list.length + ' image' + (list.length > 1 ? 's' : '') + ')</span></h4></div>';
+      grid.innerHTML = list.length ? head + list.map(fig).join('') : '<small style="color:var(--mu)">Aucune image pour ce projet.</small>';
     } else {
       var groups = state.projects.map(function (p) {
         var imgs = state.media.filter(function (m) { return m.project_id === p.id; });
