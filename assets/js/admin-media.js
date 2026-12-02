@@ -36,8 +36,11 @@
       + '</div>'
       + '<p style="margin:10px 0 0;font-size:12px;color:var(--mu)">Choisis <b>Galerie</b> pour ajouter les images visibles en bas de la fiche projet (tu peux en sélectionner plusieurs d’un coup), ou <b>Couverture</b> pour l’image principale. Le type choisi s’applique à tous les fichiers téléversés.</p>'
       + '<div style="display:flex;justify-content:flex-end;margin-top:14px">'
-      + '<button class="bt" type="button" data-media="upload">+ Téléverser les images</button>'
-      + '</div></div>'
+      + '<button class="bt" id="mediaUploadBtn" type="button" data-media="upload">+ Téléverser les images</button>'
+      + '</div>'
+      + '<div id="mediaProgress" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px"></div>'
+      + '</div>'
+      + '<div class="cd"><h3>Images du projet</h3><div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:12px">Chargement…</div></div>'
   }
 
   function load() {
@@ -98,6 +101,22 @@
     return String(name || 'image').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, '-');
   }
 
+  function renderProgress(items) {
+    var box = byId('mediaProgress');
+    if (!box) return;
+    box.style.display = 'block';
+    box.innerHTML = '<div style="font:700 13px/1.2 Inter,system-ui,sans-serif;margin-bottom:10px;color:#fff">Progression du téléchargement</div>'
+      + items.map(function (it) {
+        var color = it.status === 'done' ? '#22c55e' : it.status === 'error' ? '#ef4444' : '#e60012';
+        var pct = it.status === 'done' ? 100 : it.status === 'error' ? 100 : it.status === 'db' ? 85 : it.status === 'upload' ? 55 : 8;
+        var label = it.status === 'done' ? 'Terminé' : it.status === 'error' ? ('Échec : ' + (it.error || '')) : it.status === 'db' ? 'Enregistrement…' : it.status === 'upload' ? 'Téléversement…' : 'En attente…';
+        return '<div style="margin-bottom:10px">'
+          + '<div style="display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#d0d0dc;margin-bottom:4px"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(it.name) + '</span><span style="color:' + color + ';font-weight:600;white-space:nowrap">' + esc(label) + '</span></div>'
+          + '<div style="height:8px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden"><div style="height:100%;width:' + pct + '%;background:' + color + ';transition:width .25s ease"></div></div>'
+          + '</div>';
+      }).join('');
+  }
+
   function upload() {
     var files = (byId('mediaFiles') || {}).files || [];
     var project = currentProject();
@@ -106,12 +125,20 @@
     var kind = (byId('mediaKind') || {}).value || 'gallery';
     var alt = ((byId('mediaAlt') || {}).value || '').trim();
     var client = sb();
+    var btn = byId('mediaUploadBtn');
+    if (btn) { btn.disabled = true; btn.textContent = 'Téléversement…'; }
+    var items = [];
+    for (var i = 0; i < files.length; i += 1) items.push({ name: files[i].name, status: 'pending', error: '' });
+    renderProgress(items);
+
     var jobs = [];
-    for (var i = 0; i < files.length; i += 1) {
+    for (var j = 0; j < files.length; j += 1) {
       (function (file, index) {
         var path = 'projects/' + project.slug + '/' + Date.now() + '-' + index + '-' + safeName(file.name);
-        jobs.push(client.storage.from('media').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' }).then(function (up) {
+        items[index].status = 'upload'; renderProgress(items);
+        var p = client.storage.from('media').upload(path, file, { upsert: false, contentType: file.type || 'image/jpeg' }).then(function (up) {
           if (up.error) throw up.error;
+          items[index].status = 'db'; renderProgress(items);
           var pub = client.storage.from('media').getPublicUrl(path);
           return client.from('portfolio_media').insert({
             project_id: project.id,
@@ -121,25 +148,36 @@
             alt: alt || file.name,
             sort_order: state.media.length + index
           });
-        }));
-      })(files[i], i);
+        }).then(function (ins) {
+          if (ins.error) throw ins.error;
+          items[index].status = 'done'; renderProgress(items);
+          return { ok: true };
+        }).catch(function (e) {
+          items[index].status = 'error'; items[index].error = (e && e.message) || 'Erreur'; renderProgress(items);
+          return { error: e };
+        });
+        jobs.push(p);
+      })(files[j], j);
     }
+
     Promise.all(jobs).then(function (results) {
       var errors = results.filter(function (r) { return r && r.error; });
+      var okCount = results.length - errors.length;
       var kindLabel = kind === 'cover' ? 'couverture' : 'galerie';
-      var txt = errors.length ? 'Certaines images ont \u00e9chou\u00e9 : ' + errors[0].error.message : files.length + ' image(s) ajout\u00e9e(s) en ' + kindLabel + '.';
+      var txt;
+      if (!errors.length) txt = okCount + ' image' + (okCount > 1 ? 's' : '') + ' téléversée' + (okCount > 1 ? 's' : '') + ' en ' + kindLabel + ' avec succès.';
+      else if (okCount) txt = okCount + '/' + results.length + ' image(s) téléversée(s) en ' + kindLabel + ', ' + errors.length + ' échec(s).';
+      else txt = 'Aucune image téléversée : ' + (errors[0] && errors[0].error && errors[0].error.message ? errors[0].error.message : 'erreur inconnue');
       msg(txt, !errors.length);
       if (window.toast) {
-        if (errors.length) window.toast.error(txt);
-        else window.toast.success(txt, 'M\u00e9diath\u00e8que mise \u00e0 jour');
+        if (!errors.length) window.toast.success(txt, 'Téléversement terminé');
+        else if (okCount) window.toast.warning(txt, 'Téléversement partiel');
+        else window.toast.error(txt, 'Téléversement échoué');
       }
+      if (btn) { btn.disabled = false; btn.textContent = '+ Téléverser les images'; }
       var fileInput = byId('mediaFiles'); if (fileInput) fileInput.value = '';
       var altInput = byId('mediaAlt'); if (altInput) altInput.value = '';
       load();
-    }).catch(function (e) {
-      var errTxt = 'Téléversement impossible : ' + (e && e.message || e);
-      msg(errTxt, false);
-      if (window.toast) window.toast.error(errTxt);
     });
   }
 
