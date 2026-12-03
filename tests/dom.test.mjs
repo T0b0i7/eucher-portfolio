@@ -1,11 +1,10 @@
-// Non-régression DOM du portfolio : accueil (8 projets) et fiches projet.
+// Non-régression DOM du portfolio : accueil (7 projets) et fiches projet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadPage, INDEX_SCRIPTS, PROJECT_SCRIPTS } from './helpers.mjs';
 
 const EXPECTED = [
   'Akouè App',
-  'NaviGarde IA',
   'Clavis',
   'Havre',
   'Cauris Group International',
@@ -14,14 +13,14 @@ const EXPECTED = [
   'Vigilance BJ'
 ];
 
-test('accueil : le carrousel affiche les 8 projets publiés et 8 pastilles', (t) => {
+test('accueil : le carrousel affiche les 7 projets publiés et 7 pastilles', (t) => {
   const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html');
   t.after(() => page.close());
   const cards = page.document.querySelectorAll('#projectCarousel .project-card');
-  assert.equal(cards.length, 8, 'nombre de cartes');
+  assert.equal(cards.length, 7, 'nombre de cartes');
   const names = Array.from(cards).map((c) => c.querySelector('.project-title').textContent.trim());
   for (const name of EXPECTED) assert.ok(names.includes(name), 'carte manquante : ' + name);
-  assert.equal(page.document.querySelectorAll('#projectDots button').length, 8, 'pastilles');
+  assert.equal(page.document.querySelectorAll('#projectDots button').length, 7, 'pastilles');
   assert.equal(page.errors.length, 0, page.errors.join(' | '));
 });
 
@@ -51,7 +50,6 @@ test('accueil : la version anglaise traduit les textes de présentation, le tick
     Array.from(page.document.querySelectorAll('.project-desc')).map((description) => description.textContent),
     [
       'Personal finance app: multiple wallets, transaction tracking and statistics to manage your daily budget.',
-      'Maritime monitoring cockpit for vessels, alerts, inspections, reports and bulletins, with AI assistance and human validation.',
       'Typing test app with timed, quote and zen modes, an interactive keyboard, mechanical sounds and accuracy stats.',
       'Complete real estate website with a landing page, property catalogue, editorial journal and floor-plan-based 3D tour.',
       'Multi-page corporate website covering home, about, services, projects, blog and contact, with reusable components and consistent styling.',
@@ -155,7 +153,7 @@ test('accueil : repli catalogue quand l’API échoue', async (t) => {
   const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html', { fetch: apiFetch([], true) });
   t.after(() => page.close());
   await flush();
-  assert.equal(page.document.querySelectorAll('#projectCarousel .project-card').length, 8);
+  assert.equal(page.document.querySelectorAll('#projectCarousel .project-card').length, 7);
   assert.equal(page.document.body.dataset.dataSource, 'catalog');
 });
 

@@ -153,7 +153,7 @@ test('galerie : repli catalogue quand l’API est indisponible', async (t) => {
   const page = loadPage('projects.html', GALLERY_SCRIPTS, 'http://localhost/projects.html', { fetch: mock.fetchImpl });
   t.after(() => page.close());
   await flush(800);
-  assert.equal(page.document.querySelectorAll('#galleryGrid .gl-card').length, 8);
+  assert.equal(page.document.querySelectorAll('#galleryGrid .gl-card').length, 7);
   assert.equal(page.document.getElementById('galleryDegraded').hidden, false);
   assert.equal(page.document.getElementById('galleryError').hidden, true);
   assert.equal(page.document.getElementById('gallerySubField').hidden, true);

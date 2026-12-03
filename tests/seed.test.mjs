@@ -23,12 +23,12 @@ test('seed : conserve les identifiants legacy du catalogue (réconciliation proj
   assert.match(sql, /values \(\s*9, 'vigilance-bj'/);
 });
 
-test('seed : génère les 8 projets publiés avec leurs slugs', () => {
+test('seed : génère les 7 projets publiés avec leurs slugs', () => {
   const { sql } = generate();
   const inserts = sql.match(/insert into public\.portfolio_projects/g) || [];
-  assert.equal(inserts.length, 8);
+  assert.equal(inserts.length, 7);
   for (const slug of [
-    'akoue-app', 'navigarde-ia', 'clavis', 'havre',
+    'akoue-app', 'clavis', 'havre',
     'cauris-group-international', 'savekari-beauty', 'portefolio-os', 'vigilance-bj'
   ]) {
     assert.ok(sql.includes("'" + slug + "'"), 'slug manquant : ' + slug);
