@@ -152,6 +152,7 @@
     renderProgress(items);
 
     var jobs = [];
+    var firstCoverId = null;
     for (var j = 0; j < files.length; j += 1) {
       (function (file, index) {
         var fname = safeName(file.name);
@@ -163,9 +164,10 @@
           if (up.error) throw up.error;
           items[index].status = 'db'; renderProgress(items);
           var pub = client.storage.from('media').getPublicUrl(path);
+          var useKind = (kind === 'cover' && index > 0) ? 'gallery' : kind;
           return client.from('portfolio_media').insert({
             project_id: project.id,
-            kind: kind,
+            kind: useKind,
             storage_path: path,
             url: pub.data.publicUrl,
             alt: alt || file.name,
@@ -173,6 +175,7 @@
           });
         }).then(function (ins) {
           if (ins.error) throw ins.error;
+          if (kind === 'cover' && index === 0 && ins.data && ins.data[0] && ins.data[0].id) firstCoverId = ins.data[0].id;
           items[index].status = 'done'; renderProgress(items);
           return { ok: true };
         }).catch(function (e) {
@@ -203,24 +206,37 @@
       if (btn) { btn.disabled = false; btn.textContent = '+ Téléverser les images'; }
       var fileInput = byId('mediaFiles'); if (fileInput) fileInput.value = '';
       var altInput = byId('mediaAlt'); if (altInput) altInput.value = '';
-      load();
+      var finish = function () { load(); };
+      if (kind === 'cover') demoteOtherCovers(project.id, firstCoverId).then(finish).catch(finish);
+      else finish();
     });
+  }
+
+  /* Une seule couverture par projet : en définir une bascule les autres en galerie. */
+  function demoteOtherCovers(projectId, keepId) {
+    var client = sb();
+    if (!client || !projectId) return Promise.resolve();
+    var query = client.from('portfolio_media').update({ kind: 'gallery' }).eq('project_id', projectId).eq('kind', 'cover');
+    if (keepId) query = query.neq('id', keepId);
+    return query.then(function (r) { return (r && r.error) ? Promise.reject(r.error) : null; });
   }
 
   function setKind(id, kind) {
     var client = sb();
     if (!client || !id) return;
-    client.from('portfolio_media').update({ kind: kind }).eq('id', id).then(function (r) {
-      if (r && r.error) {
-        msg('Mise à jour impossible : ' + r.error.message, false);
-        if (window.toast) window.toast.error('Mise à jour impossible : ' + r.error.message);
-        return;
-      }
-      msg(kind === 'cover' ? 'Image définie comme couverture.' : 'Image remise en galerie.', true);
+    var media = state.media.filter(function (m) { return String(m.id) === String(id); })[0] || null;
+    var projectId = media && media.project_id;
+    var ops = [client.from('portfolio_media').update({ kind: kind }).eq('id', id).then(function (r) {
+      if (r && r.error) throw r.error;
+    })];
+    if (kind === 'cover' && projectId) ops.push(demoteOtherCovers(projectId, id));
+    Promise.all(ops).then(function () {
+      msg(kind === 'cover' ? 'Image définie comme couverture (les autres sont passées en galerie).' : 'Image remise en galerie.', true);
       if (window.toast) window.toast.success(kind === 'cover' ? 'Couverture mise à jour.' : 'Image remise en galerie.', 'Médiathèque');
       load();
     }).catch(function (e) {
-      msg('Mise à jour impossible : ' + (e && e.message || e), false);
+      msg('Mise à jour impossible : ' + ((e && e.message) || e), false);
+      if (window.toast) window.toast.error('Mise à jour impossible : ' + ((e && e.message) || e));
     });
   }
 
