@@ -166,7 +166,8 @@
     var name=String(p.n||p.name||'Projet');
     var cat=String(p.cat||p.category||p.c||'');
     var ini=artInitials(name);
-    var nameSize=name.length>24?34:name.length>18?42:name.length>13?50:58;
+    var artName=name.length>32?name.slice(0,30).trim()+'…':name;
+    var nameSize=artName.length>26?28:artName.length>20?34:artName.length>13?44:54;
     var svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">'
       +'<rect width="800" height="500" fill="#0a0a0a"/>'
       +'<path d="M0 500L470 0h160L160 500Z" fill="#e60012"/>'
@@ -175,7 +176,7 @@
       +'<path d="M0 120h800M0 380h800" stroke="#1c1c1c" stroke-width="1"/>'
       +'<text x="52" y="228" font-family="Anton, Impact, Arial Black, sans-serif" font-size="210" font-weight="900" fill="#ffffff">'+xml(ini)+'</text>'
       +'<rect x="56" y="292" width="76" height="7" fill="#e60012"/>'
-      +'<text x="56" y="362" font-family="Inter, Arial, Helvetica, sans-serif" font-size="'+nameSize+'" font-weight="800" fill="#ffffff">'+xml(name)+'</text>'
+      +'<text x="56" y="362" font-family="Inter, Arial, Helvetica, sans-serif" font-size="'+nameSize+'" font-weight="800" fill="#ffffff">'+xml(artName)+'</text>'
       +(cat?'<text x="58" y="410" font-family="Inter, Arial, Helvetica, sans-serif" font-size="21" letter-spacing="4" fill="#ffb3b8">'+xml(cat.toUpperCase())+'</text>':'')
       +'<text x="748" y="470" text-anchor="end" font-family="Anton, Impact, Arial Black, sans-serif" font-size="21" letter-spacing="2" fill="#ffffff" opacity=".5">EA · PROJET</text>'
       +'<circle cx="748" cy="40" r="9" fill="#e60012"/>'
@@ -303,7 +304,8 @@
     var cat=String(p.cat||p.category||p.c||'');
     var ini=artInitials(name);
     var variant=((parseInt(index,10)||0)%4+4)%4;
-    var nameSize=name.length>34?16:name.length>26?20:27;
+    var shotName=name.length>36?name.slice(0,34).trim()+'…':name;
+    var nameSize=shotName.length>30?16:shotName.length>22?20:27;
     var seed=0,i;
     for(i=0;i<name.length;i+=1)seed=(seed*37+name.charCodeAt(i))%997;
     var labels=['INTERFACE','MOBILE','CODE','DONNÉES'];
@@ -394,7 +396,7 @@
         +' fill="none" stroke="#ff1a1a" stroke-width="3"/>';
     }
     svg+='<rect x="60" y="430" width="680" height="2" fill="#1f1f1f"/>'
-      +shotText(60,468,nameSize,800,'#ffffff',name)
+      +shotText(60,468,nameSize,800,'#ffffff',shotName)
       +shotText(748,467,13,600,'#9ca3af',ini+' · EA','end')
       +'</svg>';
     return 'data:image/svg+xml,'+encodeURIComponent(svg);

@@ -410,14 +410,30 @@ renderProjectCarousel();
       try{console.warn('[EA] API vide ou indisponible, catalogue utilisé')}catch(e){}
       return;
     }
+    var admByKey={};
+    try{
+      var admDoc=JSON.parse(localStorage.getItem('ea_admin_v1')||'null');
+      if(admDoc&&Array.isArray(admDoc.projects)){
+        admDoc.projects.forEach(function(ap){
+          if(!ap||!ap.n)return;
+          var asl=ap.slug||(window.eaSlug?window.eaSlug(ap.n):'');
+          if(asl)admByKey[asl.toLowerCase()]=ap;
+          admByKey[String(ap.n).trim().toLowerCase()]=ap;
+        });
+      }
+    }catch(e){}
     P=items.map(function(x,i){
+      var sl=x.slug||(window.eaSlug?window.eaSlug(x.n):'');
+      var adm=admByKey[sl.toLowerCase()]||admByKey[String(x.n||'').trim().toLowerCase()]||{};
       var tech=Array.isArray(x.t)?x.t.slice():String(x.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
+      var admF=Array.isArray(adm.f)&&adm.f.length?adm.f:(typeof adm.f==='string'&&adm.f.trim()?adm.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):[]);
       return {
-        n:x.n,c:'web',cat:x.cat||'',d:x.d||'',role:x.role||'',st:'Publié',sec:x.sec||'',
-        long:x.long||x.d||'',f:Array.isArray(x.f)?x.f:[],t:tech,m:i,u:x.u||'',preview:x.preview||x.cover||'',cover:x.cover||'',
-        don:false,dl:'',slug:x.slug||(window.eaSlug?window.eaSlug(x.n):''),
-        repo:x.repo||'',repo_visible:!!x.repo_visible,demo_visible:x.demo_visible!==false,
-        impact:Array.isArray(x.impact)?x.impact:[]
+        n:x.n,c:'web',cat:x.cat||adm.cat||'',d:x.d||adm.d||'',role:x.role||adm.role||'',st:'Publié',sec:x.sec||adm.sec||'',
+        long:x.long||adm.long||x.d||adm.d||'',f:Array.isArray(x.f)&&x.f.length?x.f:admF,t:tech,m:i,u:x.u||adm.u||'',
+        preview:x.preview||x.cover||adm.preview||adm.cover||'',cover:x.cover||adm.cover||'',
+        don:false,dl:'',slug:sl,
+        repo:x.repo||adm.repo||'',repo_visible:!!x.repo_visible,demo_visible:x.demo_visible!==false,
+        video_url:x.video_url||adm.video_url||'',impact:Array.isArray(x.impact)?x.impact:[],en:adm.en||null
       };
     });
     window.EA_API_READY=true;

@@ -809,8 +809,11 @@
     }
     var admin = adminProjects();
     var override = null;
+    var remoteNameKey = text(remote.n).trim().toLowerCase();
+    var remoteSlugKey = text(remote.slug || slugOf(remote.n)).trim().toLowerCase();
     for (var i = 0; i < admin.length; i += 1) {
-      if (text(admin[i].n).trim().toLowerCase() === text(remote.n).trim().toLowerCase()) {
+      var admSlug = text(admin[i].slug || slugOf(admin[i].n)).trim().toLowerCase();
+      if (text(admin[i].n).trim().toLowerCase() === remoteNameKey || (remoteSlugKey && admSlug === remoteSlugKey)) {
         override = admin[i];
         break;
       }

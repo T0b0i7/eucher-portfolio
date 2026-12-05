@@ -151,7 +151,45 @@ var RICH={};P.forEach(function(p){RICH[p.n]=p});
 function E(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML}
 function applyData(){var d;try{d=JSON.parse(localStorage.getItem('ea_admin_v1'))}catch(e){return}if(!d||!d.projects)return;
 var pr=Object.assign({},SEED_PROFILE,d.profile||{}),se=Object.assign({online:true,sound:true,sh_bot:true},d.set||{}),cm={Web:'web',Mobile:'mobile',IA:'ia',Design:'design'};
-if(!window.EA_API_READY)P=d.projects.filter(function(x){return x.st==='Publié'&&x.n!=='Victoria Ahouéfa Camillia'}).map(function(x){var r=RICH[x.n]||{},c=cm[x.cat]||'web',t=String(x.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean),preview=x.n==='Cauris Group International'?PREVIEWS[x.n]:(x.preview||PREVIEWS[x.n]||'');return{n:x.n,c:r.c&&r.c.split(' ').indexOf(c)>-1?r.c:c,cat:r.cat||x.cat,d:x.d,role:r.role||'Porteur du projet',st:r.st||'Projet publié',sec:r.sec||x.cat,long:r.long||x.d,f:r.f||['Détails à venir'],t:t.length?t:(r.t||[]),m:r.m==null?-1:r.m,u:x.u||'',preview:preview,cover:x.cover||'',don:x.don==='Oui',dl:x.dl||''}});
+function mapAdminProject(x){
+  var r=RICH[x.n]||{},c=cm[x.cat]||'web',t=Array.isArray(x.t)?x.t.slice():String(x.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
+  var preview=x.n==='Cauris Group International'?PREVIEWS[x.n]:(x.preview||r.preview||PREVIEWS[x.n]||'');
+  var fList=Array.isArray(x.f)&&x.f.length?x.f.slice():(typeof x.f==='string'&&x.f.trim()?x.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):(r.f||[]));
+  return {
+    n:x.n,c:r.c&&r.c.split(' ').indexOf(c)>-1?r.c:c,cat:x.cat||r.cat||'',d:x.d||'',
+    role:x.role||r.role||'Conception et développement',st:x.st==='Publié'?'Publié':(r.st||'Projet publié'),
+    sec:x.sec||r.sec||x.cat||'',long:x.long||r.long||x.d||'',f:fList,
+    t:t.length?t:(r.t||[]),m:r.m==null?-1:r.m,u:x.u||r.u||'',preview:preview,cover:x.cover||r.cover||'',
+    slug:x.slug||r.slug||(window.eaSlug?window.eaSlug(x.n):''),
+    repo:x.repo||r.repo||'',repo_visible:x.repo_visible!=null?!!x.repo_visible:!!r.repo_visible,
+    demo_visible:x.demo_visible!=null?x.demo_visible!==false:(r.demo_visible!==false),
+    video_url:x.video_url||r.video_url||'',impact:Array.isArray(x.impact)?x.impact:(r.impact||[]),
+    en:x.en||r.en||null,don:x.don==='Oui',dl:x.dl||''
+  };
+}
+if(!window.EA_API_READY||window.EA_ADMIN_DIRTY){
+  P=d.projects.filter(function(x){return x&&x.st==='Publié'&&x.n!=='Victoria Ahouéfa Camillia'}).map(mapAdminProject);
+}else{
+  var byKey={};
+  d.projects.forEach(function(x){
+    if(!x||!x.n)return;
+    var sl=x.slug||(window.eaSlug?window.eaSlug(x.n):'');
+    if(sl)byKey[sl.toLowerCase()]=x;
+    byKey[String(x.n).trim().toLowerCase()]=x;
+  });
+  P=P.map(function(p){
+    var key=(p.slug||'').toLowerCase(),adm=byKey[key]||byKey[String(p.n||'').trim().toLowerCase()];
+    if(!adm)return p;
+    var admT=Array.isArray(adm.t)?adm.t.slice():String(adm.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
+    var admF=Array.isArray(adm.f)&&adm.f.length?adm.f:(typeof adm.f==='string'&&adm.f.trim()?adm.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):[]);
+    return Object.assign({},p,{
+      d:adm.d||p.d,cat:adm.cat||p.cat,t:admT.length?admT:p.t,u:adm.u||p.u,
+      preview:adm.preview||p.preview,cover:adm.cover||p.cover,video_url:adm.video_url||p.video_url,
+      long:adm.long||p.long,f:admF.length?admF:p.f,role:adm.role||p.role,sec:adm.sec||p.sec,
+      en:adm.en||p.en
+    });
+  });
+}
 if(d.skills&&d.skills.length){S3=d.skills;S2=S3.map(function(s){return s.n});LV=S3.map(function(s){return s.lv||80})}
 var nm=String(pr.nom||'').replace(/[<>&"]/g,'').trim().split(/\s+/),f1=nm[0]||'',f2=nm.slice(1).join(' ');
 document.querySelectorAll('.name h1').forEach(function(h){h.innerHTML=ransom(f1)+'<br><span>'+ransom(f2)+'</span>'});

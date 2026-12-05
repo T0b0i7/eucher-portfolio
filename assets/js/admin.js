@@ -42,7 +42,7 @@ if(D.cvV===4){D.cvV=5;(D.edu||[]).forEach(function(x){if(/^Candidature\s*[—-]\
 (D.edu||[]).forEach(function(x){if(/^Licence professionnelle/.test(x.t)&&x.d==='Soutenue avec mention très bien.')x.d='Soutenue avec mention très bien.\nMajor de promotion sur plusieurs semestres.'});
 if(D.cvV===3){D.cvV=4;var SP2=window.SEED_PROFILE,pf2=D.profile=D.profile||{};['en_titre','en_bio','en_langues','en_interets','en_ville','en_slogan'].forEach(function(k){if(!pf2[k]&&SP2[k])pf2[k]=SP2[k]});if(!pf2.en_titre)pf2.en_titre=SP2.titre;if(!pf2.en_bio)pf2.en_bio='Software engineer specialized in augmented AI, agentic systems, software architecture and digital transformation. I design reliable, intelligent solutions focused on business impact.';if(!pf2.en_langues)pf2.en_langues='French: fluent, Minan: native, English: B2 level';if(!pf2.en_interets)pf2.en_interets='Digital innovation, Artificial intelligence, Cybersecurity and IAM, Web3 and fintech, Tech community (GDG Cotonou), Technology watch, Reading, Strategy games, Cooking';if(!pf2.en_ville)pf2.en_ville='Porto-Novo, Benin';if(!pf2.en_slogan)pf2.en_slogan='Clean code. Real impact.'}
 save()}document.documentElement.style.setProperty('--ac',D.set.accent)}
-function save(){D.upd=Date.now();try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.eaPush)window.eaPush()}
+function save(){D.upd=Date.now();window.EA_ADMIN_DIRTY=true;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.eaPush)window.eaPush()}
 function log(a,b,i,c){D.act.unshift({t:Date.now(),a:a,b:b,i:i||'bolt',c:c||'var(--ac)'});D.act=D.act.slice(0,12)}
 function ago(t){var m=Math.round((Date.now()-t)/6e4);return m<1?'à l’instant':m<60?'Il y a '+m+' min':m<1440?'Il y a '+Math.round(m/60)+' h':'Il y a '+Math.round(m/1440)+' j'}
 function toast(s,type,title,duration){
@@ -202,6 +202,10 @@ formM(id?'Modifier le projet':'Nouveau projet',[
 {k:'video_url',l:'Lien vidéo / TikTok (Teaser)'},
 {t:'mpick',k:'cover',l:'Image de couverture (Médiathèque)'},
 {k:'st',l:'Statut',t:'select',o:['Publié','Brouillon','Archivé']},
+{k:'long',l:'Description détaillée (étude de cas)',t:'area',advanced:true},
+{k:'f',l:'Fonctionnalités clés (une par ligne)',t:'area',advanced:true},
+{k:'role',l:'Rôle sur le projet',advanced:true},
+{k:'sec',l:'Secteur / domaine',advanced:true},
 {k:'cats',l:'Catégories',t:hasCachedCats?'checks':'text',o:catOpts,advanced:true},
 {k:'tags',l:'Tags',t:hasCachedTags?'checks':'text',o:tagOpts,advanced:true},
 {k:'featured',l:'Mise en avant',t:'select',o:['Non','Oui'],advanced:true},
@@ -211,8 +215,9 @@ formM(id?'Modifier le projet':'Nouveau projet',[
 {k:'dl',l:'Lien de don propre à ce projet (optionnel)',advanced:true},
 {k:'en_d',l:'Description en anglais',t:'area',advanced:true},
 {t:'tr',l:'Traduire en anglais',map:{d:'en_d'},advanced:true}
-],Object.assign({},p,{en_d:(p.en||{}).d,featured:p.featured?'Oui':'Non',published_at:String(p.published_at||'').slice(0,10)}),function(o){
+],Object.assign({},p,{f:Array.isArray(p.f)?p.f.join('\n'):(p.f||''),en_d:(p.en||{}).d,featured:p.featured?'Oui':'Non',published_at:String(p.published_at||'').slice(0,10)}),function(o){
 ['cats','tags'].forEach(function(k){o[k]=String(o[k]||'').split(',').map(function(s){return s.trim()}).filter(function(s){return !!s}).filter(function(s,i,a){return a.indexOf(s)===i})});
+o.f=String(o.f||'').split('\n').map(function(s){return s.trim()}).filter(Boolean);
 o.featured=o.featured==='Oui'||o.featured===true;
 o.sort=parseInt(o.sort,10)||0;
 o=packEn(o);

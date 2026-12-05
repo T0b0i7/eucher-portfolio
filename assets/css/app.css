@@ -187,12 +187,14 @@ section{position:relative;padding:70px 6vw;overflow:hidden}
 }
 
 .project-title{
-  font-size:1.8rem;
+  font-size:clamp(1.25rem,1.7vw,1.6rem);
   font-weight:700;
+  line-height:1.22;
   margin-bottom:10px;
-  display:flex;
-  align-items:center;
-  gap:12px;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
   font-family:Inter,Arial,sans-serif;
 }
 
