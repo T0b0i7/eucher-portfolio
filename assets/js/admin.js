@@ -42,7 +42,7 @@ if(D.cvV===4){D.cvV=5;(D.edu||[]).forEach(function(x){if(/^Candidature\s*[—-]\
 (D.edu||[]).forEach(function(x){if(/^Licence professionnelle/.test(x.t)&&x.d==='Soutenue avec mention très bien.')x.d='Soutenue avec mention très bien.\nMajor de promotion sur plusieurs semestres.'});
 if(D.cvV===3){D.cvV=4;var SP2=window.SEED_PROFILE,pf2=D.profile=D.profile||{};['en_titre','en_bio','en_langues','en_interets','en_ville','en_slogan'].forEach(function(k){if(!pf2[k]&&SP2[k])pf2[k]=SP2[k]});if(!pf2.en_titre)pf2.en_titre=SP2.titre;if(!pf2.en_bio)pf2.en_bio='Software engineer specialized in augmented AI, agentic systems, software architecture and digital transformation. I design reliable, intelligent solutions focused on business impact.';if(!pf2.en_langues)pf2.en_langues='French: fluent, Minan: native, English: B2 level';if(!pf2.en_interets)pf2.en_interets='Digital innovation, Artificial intelligence, Cybersecurity and IAM, Web3 and fintech, Tech community (GDG Cotonou), Technology watch, Reading, Strategy games, Cooking';if(!pf2.en_ville)pf2.en_ville='Porto-Novo, Benin';if(!pf2.en_slogan)pf2.en_slogan='Clean code. Real impact.'}
 save()}document.documentElement.style.setProperty('--ac',D.set.accent)}
-function save(){D.upd=Date.now();window.EA_ADMIN_DIRTY=true;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.eaPush)window.eaPush()}
+function save(immediate){D.upd=Date.now();window.EA_ADMIN_DIRTY=true;try{localStorage.setItem(K,JSON.stringify(D))}catch(e){}if(window.eaPush)window.eaPush(immediate)}
 function log(a,b,i,c){D.act.unshift({t:Date.now(),a:a,b:b,i:i||'bolt',c:c||'var(--ac)'});D.act=D.act.slice(0,12)}
 function ago(t){var m=Math.round((Date.now()-t)/6e4);return m<1?'à l’instant':m<60?'Il y a '+m+' min':m<1440?'Il y a '+Math.round(m/60)+' h':'Il y a '+Math.round(m/1440)+' j'}
 function toast(s,type,title,duration){
@@ -228,7 +228,7 @@ o.preview=preview?window.safePreviewUrl(preview):'';
 o.video_url=String(o.video_url||'').trim();
 if(id){Object.assign(p,o);log('Projet '+o.n+' mis à jour',o.cat+' · '+o.st,'folder','var(--ok)')}
 else{o.id=nid(D.projects);D.projects.push(o);log('Nouveau projet ajouté',o.n,'folder','var(--ok)')}
-save();render();toast.success(id?'Projet « '+o.n+' » mis à jour avec succès':'Nouveau projet « '+o.n+' » créé avec succès');
+save(true);render();toast.success(id?'Projet « '+o.n+' » mis à jour avec succès':'Nouveau projet « '+o.n+' » créé avec succès');
 if(o.st!=='Publié'){var pslug=(o.slug||(window.eaSlug?window.eaSlug(o.n):''))||'';window.open('project.html?project='+encodeURIComponent(pslug)+'&preview=1','_blank')}
 })
 }
@@ -337,7 +337,7 @@ else if(a==='pup'||a==='pdn'){var A2=D[k],ix=A2.findIndex(function(x){return x.i
 
 document.addEventListener('change',function(e){var t=e.target;if(!t.dataset||!t.dataset.imgfor)return;var hid=t.parentNode.querySelector('[data-k="'+t.dataset.imgfor+'"]'),f=t.files&&t.files[0];if(!f){hid.value='';return}
 var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));var ctx=c.getContext('2d');ctx.drawImage(im,0,0,c.width,c.height);var cover=c.toDataURL('image/webp',0.82);hid.value=cover.indexOf('data:image/webp')===0?cover:c.toDataURL('image/png');var pv=t.parentNode.querySelector('.imgp');if(!pv){pv=document.createElement('img');pv.className='imgp';pv.style.cssText='max-height:48px;margin-top:6px;background:#fff;padding:3px';t.parentNode.appendChild(pv)}pv.src=hid.value};im.src=r.result};r.readAsDataURL(f)});
-function applyClose(){log('Portfolio mis à jour',D.projects.filter(function(p){return p.st==='Publié'}).length+' projets publiés','bolt','var(--ok)');save();window.closeAdmin()}
+function applyClose(){log('Portfolio mis à jour',D.projects.filter(function(p){return p.st==='Publié'}).length+' projets publiés','bolt','var(--ok)');save(true);window.closeAdmin()}
 var openAdminRaw=function(){load();V='dash';try{var sv=sessionStorage.getItem('ea_admin_view');if(sv&&VW[sv])V=sv}catch(e){}SEL=0;render();A.classList.add('open');document.body.classList.add('adm-open');document.body.style.overflow='hidden';A.scrollTo(0,0);A._s=window.on;if(window.on)setSound(false);draftPull();try{if(location.hash!=='#admin')history.replaceState(null,'',location.pathname+location.search+'#admin')}catch(e){}};
 window.closeAdmin=function(){try{sessionStorage.removeItem('ea_admin_view')}catch(e){}A.classList.remove('open');document.body.classList.remove('adm-open');document.body.style.overflow='';if(A._s){setSound(true);A._s=false}applyData();try{if(location.hash==='#admin')history.replaceState(null,'',location.pathname+location.search)}catch(e){}};
 /* Client Supabase unique : créé une seule fois, exposé sous window.SB. */
@@ -357,16 +357,24 @@ function syncFail(where,error){
   try{console.warn('sync '+where,error&&error.message||error)}catch(e){}
   try{if(A.classList.contains('open'))toast('Synchronisation impossible — réessaie')}catch(e){}
 }
-function remotePush(){if(!SB||!window.SB_ADMIN)return;clearTimeout(pushT);pushT=setTimeout(function(){
-  var now=new Date().toISOString();
-  var pub=(window.EA_DOC&&window.EA_DOC.toPublicDocument)?window.EA_DOC.toPublicDocument(D):D;
-  SB.from('portfolio').upsert({id:1,data:pub,updated_at:now}).then(function(r){
-    if(r.error){syncFail('portfolio',r.error);return}
-    SB.from('portfolio_drafts').upsert({id:1,data:D,updated_at:now}).then(function(r2){
-      if(r2.error)try{console.warn('sync drafts',r2.error.message)}catch(e){}
-    }).catch(function(e){try{console.warn('sync drafts',e&&e.message||e)}catch(x){}})
-  }).catch(function(e){syncFail('portfolio',e)})
-},700)}
+function remotePush(immediate){if(!SB||!window.SB_ADMIN)return;clearTimeout(pushT);var run=function(){
+  try{
+    var now=new Date().toISOString();
+    var pub=(window.EA_DOC&&window.EA_DOC.toPublicDocument)?window.EA_DOC.toPublicDocument(D):D;
+    var req=SB.from('portfolio').upsert({id:1,data:pub,updated_at:now});
+    if(req&&typeof req.then==='function'){
+      req.then(function(r){
+        if(r&&r.error){syncFail('portfolio',r.error);return}
+        var dreq=SB.from('portfolio_drafts').upsert({id:1,data:D,updated_at:now});
+        if(dreq&&typeof dreq.then==='function'){
+          dreq.then(function(r2){
+            if(r2&&r2.error)try{console.warn('sync drafts',r2.error.message)}catch(e){}
+          }).catch(function(e){try{console.warn('sync drafts',e&&e.message||e)}catch(x){}});
+        }
+      }).catch(function(e){syncFail('portfolio',e)});
+    }
+  }catch(e){try{syncFail('portfolio',e)}catch(x){}}
+};if(immediate){run();return}pushT=setTimeout(run,700)}
 window.eaPush=remotePush;
 /* Récupère les données distantes (table portfolio ou portfolio_drafts) pour synchroniser le back-office */
 function draftPull(){

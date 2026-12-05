@@ -61,10 +61,10 @@
   }
 
   function pick(base, override, key, fallback) {
-    if (override && has(override, key) && override[key] !== undefined && override[key] !== null) {
+    if (override && has(override, key) && override[key] !== undefined && override[key] !== null && text(override[key]).trim() !== '') {
       return override[key];
     }
-    if (base && has(base, key) && base[key] !== undefined && base[key] !== null) {
+    if (base && has(base, key) && base[key] !== undefined && base[key] !== null && text(base[key]).trim() !== '') {
       return base[key];
     }
     return fallback;
@@ -932,6 +932,30 @@
       sec: remote.sec
     };
     renderProject(buildProject(base, override));
+
+    var sbu = window.EA_SUPABASE;
+    if (sbu && sbu.url && sbu.key && typeof window.fetch === 'function') {
+      var docUrl = String(sbu.url).replace(/\/$/, '') + '/rest/v1/portfolio?id=eq.1&select=data';
+      window.fetch(docUrl, { headers: { apikey: sbu.key } })
+        .then(function (r) { return r && r.ok ? r.json() : null; })
+        .then(function (rows) {
+          var doc = rows && rows[0] && rows[0].data;
+          if (!doc || !isArray(doc.projects)) return;
+          try { window.localStorage.setItem('ea_admin_v1', JSON.stringify(doc)); } catch (e) {}
+          var docMatch = null;
+          for (var m = 0; m < doc.projects.length; m += 1) {
+            var dp = doc.projects[m];
+            if (!dp || !dp.n) continue;
+            var dpSlug = text(dp.slug || slugOf(dp.n)).trim().toLowerCase();
+            if (text(dp.n).trim().toLowerCase() === remoteNameKey || (remoteSlugKey && dpSlug === remoteSlugKey)) {
+              docMatch = dp;
+              break;
+            }
+          }
+          if (docMatch) renderProject(buildProject(base, docMatch));
+        })
+        .catch(function () {});
+    }
   }
 
   var api = window.EA_API;
