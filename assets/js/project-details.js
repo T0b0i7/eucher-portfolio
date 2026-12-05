@@ -105,11 +105,50 @@
     return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
   }
 
+  function isEmojiLead(ch) {
+    var code = ch.charCodeAt(0);
+    return code >= 0xD800 || code === 0x2600 || code === 0x2700;
+  }
+
+  function extractEmojiFeatures(rawText) {
+    var clean = text(rawText).replace(/\r/g, '').trim();
+    if (!clean) return { intro: '', items: [] };
+    var re = /(?:[\uD83C-\uDBFF][\uDC00-\uDFFF]|[\u2600-\u27BF])\uFE0F?\s*([^\uD83C-\uDBFF\u2600-\u27BF]+)/g;
+    var matches = [];
+    var firstIdx = -1;
+    var m;
+    while ((m = re.exec(clean)) !== null) {
+      if (firstIdx < 0) firstIdx = m.index;
+      var itemText = text(m[1]).replace(/\s+/g, ' ').trim();
+      if (itemText) matches.push(itemText);
+    }
+    if (matches.length < 2) return { intro: clean, items: [] };
+    var intro = clean.slice(0, firstIdx).replace(/[:\s]+$/, '').trim();
+    return { intro: intro, items: matches };
+  }
+
+  function makeHeroSummary(summary, longText) {
+    var extracted = extractEmojiFeatures(summary || longText);
+    var baseText = extracted.intro || text(summary).replace(/\s+/g, ' ').trim();
+    if (!baseText) return '';
+    if (baseText.length <= 185) return baseText;
+    var cut = baseText.slice(0, 180);
+    var lastDot = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    if (lastDot > 60) return cut.slice(0, lastDot + 1);
+    var lastSpace = cut.lastIndexOf(' ');
+    return (lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim() + '…';
+  }
+
   function buildProject(base, override) {
     base = base || {};
+    var lang = 'en';
+    try { lang = window.localStorage.getItem('ea_lang') === 'fr' ? 'fr' : 'en'; } catch (e) {}
+    var enOverride = (override && override.en) || (base && base.en) || {};
     var name = text(pick(base, override, 'n', base.n)) || 'Projet';
-    var summary = text(pick(base, override, 'd', base.d));
-    var long = text(pick(base, override, 'long', base.long || summary)) || summary;
+    var rawSummary = text(pick(base, override, 'd', base.d));
+    var summary = (lang === 'en' && enOverride.d) ? text(enOverride.d) : rawSummary;
+    var rawLong = text(pick(base, override, 'long', base.long || rawSummary)) || rawSummary;
+    var long = (lang === 'en' && enOverride.long) ? text(enOverride.long) : ((lang === 'en' && enOverride.d && rawLong === rawSummary) ? text(enOverride.d) : rawLong);
     var category = text(pick(base, override, 'cat', base.cat));
     var status = text(pick(base, override, 'st', base.st)) || 'Publié';
     var rawUrl = httpUrl(pick(base, override, 'u', base.u));
@@ -119,7 +158,7 @@
     var technologies = splitTechnologies(pick(base, override, 't', base.t));
     var cover = safeImage(pick(base, override, 'cover', base.cover)) || safeImage(base && base.cover);
     var features = isArray(base.f) ? base.f.slice() : [];
-    if (override && isArray(override.f)) features = override.f.slice();
+    if (override && isArray(override.f) && override.f.length) features = override.f.slice();
     var impact = isArray(base.impact) ? base.impact.slice() : [];
     if (override && isArray(override.impact)) impact = override.impact.slice();
     var media = (isArray(base && base.media) && base.media.length) ? base.media.slice() : (isArray(override && override.media) ? override.media.slice() : []);
@@ -150,14 +189,24 @@
     var image = cover || art;
 
     var description = long.replace(/\r/g, '');
+    var parsedDesc = extractEmojiFeatures(description);
+    if (!features.length && parsedDesc.items.length) {
+      features = parsedDesc.items;
+      description = parsedDesc.intro || description;
+    }
     var paragraphs = description.split(/\n{2,}/).map(function (paragraph) {
       return paragraph.trim();
     }).filter(function (paragraph) { return paragraph.length > 0; });
-    if (!paragraphs.length && summary) paragraphs = [summary];
+    if (!paragraphs.length && summary) {
+      var parsedSum = extractEmojiFeatures(summary);
+      paragraphs = [parsedSum.intro || summary];
+    }
+    var heroSummary = makeHeroSummary(summary, long);
 
     return {
       name: name,
       summary: summary,
+      heroSummary: heroSummary,
       description: paragraphs,
       features: features,
       technologies: technologies,
@@ -353,21 +402,26 @@
     var title = byId('projectTitle');
     if (title) title.textContent = project.name;
     var subtitle = byId('projectSubtitle');
-    if (subtitle) subtitle.textContent = project.summary;
+    if (subtitle) subtitle.textContent = project.heroSummary || project.summary;
     var logo = byId('projectLogo');
     if (logo) logo.textContent = initials(project.name);
 
     var tags = byId('projectTags');
     if (!tags) return;
     clear(tags);
-    var visible = project.technologies.slice();
+    var lowPriority = { html: 1, css: 1, dockerfile: 1, docker: 1 };
+    var primary = project.technologies.filter(function (item) {
+      var k = text(item && (item.name || item)).trim().toLowerCase();
+      return !lowPriority[k];
+    });
+    var visible = (primary.length >= 2 ? primary : project.technologies).slice();
     (project.tags || []).forEach(function (tag) {
       var name = tag && (tag.name || tag);
       if (!name) return;
       var exists = visible.some(function (item) { return (item.name || item) === name; });
       if (!exists) visible.push({ name: name, slug: (tag && tag.slug) || '' });
     });
-    visible = visible.slice(0, MAX_HERO_TAGS);
+    visible = visible.slice(0, 4);
     visible.forEach(function (technology) { tags.appendChild(tagElement(technology)); });
     tags.hidden = !visible.length;
 
@@ -491,14 +545,26 @@
     clear(grid);
 
     var shots = [];
+    var seen = {};
+    function pushShot(src, cap) {
+      if (!src || seen[src]) return;
+      seen[src] = true;
+      shots.push({ src: src, caption: text(cap).trim() });
+    }
     if (isArray(project.media)) {
       project.media.forEach(function (item) {
         var source = safeImage(item && (item.url || item.storage_path || item));
-        if (source && shots.indexOf(source) < 0) shots.push(source);
+        pushShot(source, item && (item.caption || item.alt));
       });
     }
-    if (project.cover && shots.indexOf(project.cover) < 0) shots.push(project.cover);
+    if (project.cover) pushShot(project.cover, 'Vue principale de l’interface');
     var index = 0;
+    var defaultCaps = [
+      'Vue d’ensemble de l’interface',
+      'Architecture & modules clés',
+      'Espace de gestion & données',
+      'Expérience utilisateur responsive'
+    ];
     while (shots.length < SHOT_COUNT) {
       var shot = shotSource(project, index);
       if (!shot) {
@@ -508,7 +574,7 @@
         }
         break;
       }
-      shots.push(shot);
+      pushShot(shot, defaultCaps[shots.length] || ('Aperçu ' + (shots.length + 1)));
       index += 1;
     }
     if (!shots.length) {
@@ -517,20 +583,27 @@
     }
 
     section.hidden = false;
-    shots.forEach(function (source, position) {
+    shots.forEach(function (entry, position) {
+      var figure = document.createElement('figure');
+      figure.className = 'preview-card';
       var image = document.createElement('img');
       image.className = 'preview-img';
-      image.src = source;
+      image.src = entry.src;
       image.alt = 'Aperçu ' + (position + 1) + ' du projet ' + project.name;
       image.width = 800;
       image.height = 500;
       image.loading = position === 0 ? 'eager' : 'lazy';
       image.decoding = 'async';
       image.title = 'Cliquer pour agrandir';
-      image.addEventListener('click', function () {
-        openImageLightbox(source, image.alt);
+      var caption = document.createElement('figcaption');
+      caption.className = 'preview-caption';
+      caption.textContent = entry.caption || ('Aperçu ' + (position + 1));
+      figure.appendChild(image);
+      figure.appendChild(caption);
+      figure.addEventListener('click', function () {
+        openImageLightbox(entry.src, entry.caption || image.alt);
       });
-      grid.appendChild(image);
+      grid.appendChild(figure);
     });
   }
 
@@ -717,10 +790,8 @@
     document.addEventListener('keydown', onKey);
   }
 
-  function renderActions(project) {
-    var host = byId('projectActions');
+  function fillActionsHost(host, project, back) {
     if (!host) return;
-    var back = byId('backToProjects');
     var insert = function (node) {
       if (back && back.parentNode === host) host.insertBefore(node, back);
       else host.appendChild(node);
@@ -741,9 +812,9 @@
     if (project.demo) {
       insert(actionButton(project.demo, 'Voir la démo en ligne', 'btn-primary', ICON.external, true));
     } else {
-      var demoAnchor = actionButton('#projectGallery', 'Voir la démo du projet', 'btn-primary', ICON.external, false);
+      var demoAnchor = actionButton('#previewSection', 'Voir la démo du projet', 'btn-primary', ICON.external, false);
       demoAnchor.addEventListener('click', function (e) {
-        var gal = byId('projectGallery');
+        var gal = byId('previewSection');
         if (gal) {
           e.preventDefault();
           gal.scrollIntoView({ behavior: 'smooth' });
@@ -754,6 +825,17 @@
     if (project.repo) {
       insert(actionButton(project.repo, 'Voir le code sur GitHub', 'btn-secondary', ICON.code, true));
     }
+  }
+
+  function renderActions(project) {
+    var heroHost = byId('heroActions');
+    if (heroHost) {
+      clear(heroHost);
+      fillActionsHost(heroHost, project, null);
+    }
+    var host = byId('projectActions');
+    var back = byId('backToProjects');
+    fillActionsHost(host, project, back);
   }
 
   function setMetaDescription(value) {
