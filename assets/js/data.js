@@ -11,8 +11,12 @@ var SEED_EDU=[
 {id:1,t:'Master 1 Génie Logiciel',o:'IFRI, Université d’Abomey-Calavi',l:'Abomey-Calavi',p:'En cours',d:'En cours de réalisation.'},
 {id:2,t:'Licence professionnelle en Systèmes Informatiques et Logiciels',o:'HECM',l:'Porto-Novo',p:'2022 – 2025',d:'Soutenue avec mention très bien.\nMajor de promotion sur plusieurs semestres.'}];
 var SEED_CERT=[
-{id:1,t:'Building with the Claude API',o:'Anthropic',p:'2026'},
-{id:2,t:'AI Fluency : Frameworks & Foundations',o:'Anthropic',p:'2026'}];
+{id:1,t:'Building with the Claude API',o:'Anthropic',p:'août 2026',cid:'zg49v4e7q853',u:'https://verify.skilljar.com/c/zg49v4e7q853'},
+{id:2,t:'AI Skills Fest 2026',o:'Microsoft',p:'juin 2026',cid:'',u:'https://www.credly.com/badges/333ecb05-fe7b-4979-9c33-a662ccd91359/linked_in_profile'},
+{id:3,t:'Certificate of completion: AI Fluency for nonprofits',o:'Anthropic',p:'avr. 2026',cid:'pf5msr6e7vpb',u:'https://verify.skilljar.com/c/pf5msr6e7vpb'},
+{id:4,t:'Certificate of completion: Claude 101',o:'Anthropic',p:'avr. 2026',cid:'ci4pgn96afmg',u:'https://verify.skilljar.com/c/ci4pgn96afmg'},
+{id:5,t:'AI Fluency : Frameworks & Foundations',o:'Anthropic',p:'avr. 2026',cid:'omiuhsc5q39j',u:'https://verify.skilljar.com/c/omiuhsc5q39j'},
+{id:6,t:'JavaScript Essentials 1',o:'Cisco',p:'févr. 2026',cid:'',u:'https://www.credly.com/badges/f0e5798e-1bb4-4923-9227-70034e77412a/linked_in_profile'}];
 window.SEED_CERT=SEED_CERT;
 var S3=SEED_SKILLS;
 var SKILL_DETAILS={

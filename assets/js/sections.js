@@ -123,12 +123,13 @@ function run(){ol.classList.add('go');items.forEach(function(li,i){setTimeout(fu
 if(window.CALM||!window.IntersectionObserver){items.forEach(function(li){li.classList.add('show')});ol.classList.add('go');return}
 var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.12});o.observe(ol)}
 function drawJ(){var d;try{d=JSON.parse(localStorage.getItem('ea_admin_v1'))}catch(e){d=null}
-var ex=(d&&d.exp)||SEED_EXP,ed=(d&&d.edu)||SEED_EDU,pr=(d&&d.profile)||SEED_PROFILE;
+var ex=(d&&d.exp)||SEED_EXP,ed=(d&&d.edu)||SEED_EDU,cert=(d&&Array.isArray(d.cert)&&d.cert.length>2?d.cert:(window.SEED_CERT||[])),pr=(d&&d.profile)||SEED_PROFILE;
 function it(x){var b=String(x.d||'').split('\n').filter(function(l){return l.trim()}),sp=[x.o,x.l].filter(Boolean).map(function(v){return '<span>'+E(v)+'</span>'}).join(''),now=/pr[ée]sent/i.test(x.p||''),tg=String(x.s||'').split(',').map(function(t){return t.trim()}).filter(Boolean).map(function(t){return '<span>'+E(t)+'</span>'}).join('');
-return '<li>'+lgo(x)+'<div class="tbd"><div class="tp">'+E(x.p||'')+(now?'<span class="cur">En cours</span>':'')+'</div><h4>'+E(x.t)+'</h4>'+(sp?'<div class="to">'+sp+'</div>':'')+(b.length?'<ul>'+b.map(function(l){return '<li>'+E(l.trim())+'</li>'}).join('')+'</ul>':'')+(x.k?'<div class="kfs">'+kfs(x.k)+'</div>':'')+(tg?'<div class="tg3">'+tg+'</div>':'')+'</div></li>'}
+return '<li>'+lgo(x)+'<div class="tbd"><div class="tp">'+E(x.p||'')+(now?'<span class="cur">En cours</span>':'')+'</div><h4>'+E(x.t)+'</h4>'+(sp?'<div class="to">'+sp+'</div>':'')+(b.length?'<ul>'+b.map(function(l){return '<li>'+E(l.trim())+'</li>'}).join('')+'</ul>':'')+(x.k?'<div class="kfs">'+kfs(x.k)+'</div>':'')+(tg?'<div class="tg3">'+tg+'</div>':'')+(x.cid?'<div class="meta"><small>ID : '+E(x.cid)+'</small></div>':'')+(x.u?'<div style="margin-top:8px"><a class="all-projects" style="margin-top:0;min-height:36px" href="'+E(x.u)+'" target="_blank" rel="noopener noreferrer">Afficher le diplôme →</a></div>':'')+'</div></li>'}
 function ch(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x){return '<span>'+E(x)+'</span>'}).join('')}
-var a=document.getElementById('tlExp'),b=document.getElementById('tlEdu');if(!a||!b)return;
+var a=document.getElementById('tlExp'),b=document.getElementById('tlEdu'),c=document.getElementById('tlCert');if(!a||!b)return;
 a.className='tl';b.className='tl';a.innerHTML=ex.map(it).join('');b.innerHTML=ed.map(it).join('');
+if(c){c.className='tl';c.innerHTML=cert.map(it).join('');seq(c)}
 document.getElementById('jLang').innerHTML=ch(pr.langues);document.getElementById('jInt').innerHTML=ch(pr.interets);
 seq(a);seq(b);reveal(document.querySelectorAll('#jLang span,#jInt span'))}
 var AUD='cli';
