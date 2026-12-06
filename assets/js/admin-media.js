@@ -40,14 +40,14 @@
       + '</div>'
       + '<div id="mediaProgress" style="display:none;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:14px"></div>'
       + '</div>'
-      + '<div class="cd"><h3>Images du projet</h3><div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:12px">Chargement…</div></div>'
+      + '<div class="cd"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h3 id="mediaGridTitle" style="margin:0">Fichiers du projet</h3><small style="color:var(--mu)">Chaque projet possède son propre dossier isolé.</small></div><div id="mediaGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:12px">Chargement…</div></div>'
   }
 
   function load() {
     var client = sb();
     if (!client) { var g = byId('mediaGrid'); if (g) g.textContent = 'Client Supabase indisponible.'; return; }
     Promise.all([
-      client.from('portfolio_projects').select('id,slug,title').eq('status', 'published').order('title', { ascending: true }),
+      client.from('portfolio_projects').select('id,slug,title,status').order('title', { ascending: true }),
       client.from('portfolio_media').select('*').order('sort_order', { ascending: true })
     ]).then(function (r) {
       if (r[0].error) { msg('Lecture des projets impossible : ' + r[0].error.message, false); return; }
@@ -65,10 +65,12 @@
     var current = select.value;
     var counts = {};
     state.media.forEach(function (m) { counts[m.project_id] = (counts[m.project_id] || 0) + 1; });
-    select.innerHTML = '<option value="">\u2014 Tous les projets (dossiers) \u2014</option>' + state.projects.map(function (p) {
-      return '<option value="' + esc(p.id) + '">' + esc(p.title) + ' (' + (counts[p.id] || 0) + ' image' + ((counts[p.id] || 0) > 1 ? 's' : '') + ')</option>';
-    }).join('');
-    select.value = current && current !== '' ? current : '';
+    select.innerHTML = state.projects.map(function (p) {
+      var st = p.status && p.status !== 'published' ? ' [Brouillon]' : '';
+      return '<option value="' + esc(p.id) + '">' + esc(p.title) + st + ' (' + (counts[p.id] || 0) + ' fichier' + ((counts[p.id] || 0) > 1 ? 's' : '') + ')</option>';
+    }).join('') + '<option value="">\u2014 Vue par dossiers (tous les projets) \u2014</option>';
+    var hasCurrent = current && state.projects.some(function (p) { return p.id === current; });
+    select.value = hasCurrent ? current : (state.projects[0] ? state.projects[0].id : '');
   }
 
   function renderMedia() {
@@ -86,6 +88,9 @@
     var project = currentProject();
     function fig(m) {
       var isCover = m.kind === 'cover';
+      var moveOpts = state.projects.map(function (p) {
+        return '<option value="' + esc(p.id) + '"' + (p.id === m.project_id ? ' selected' : '') + '>' + esc(p.title) + '</option>';
+      }).join('');
       return '<figure style="margin:0;border:1px solid rgba(255,255,255,0.08);border-radius:12px;background:#16161c;overflow:hidden;display:flex;flex-direction:column">'
         + '<div style="position:relative;background:#0a0a0e">'
         + '<img src="' + esc(m.url) + '" alt="' + esc(m.alt || '') + '" loading="lazy" style="display:block;width:100%;height:130px;object-fit:cover">'
@@ -93,6 +98,7 @@
         + '</div>'
         + '<figcaption style="padding:10px 12px;font-size:12px;color:#d0d0dc;flex:1">' + esc(m.alt || 'Sans description') + '</figcaption>'
         + '<div style="padding:0 12px 12px;display:flex;flex-direction:column;gap:8px">'
+        + '<select data-media-move="' + esc(m.id) + '" aria-label="Projet associé" title="Déplacer vers un autre projet" style="width:100%;font-size:11px;padding:5px 8px;border-radius:6px;background:#0e0e13;border:1px solid rgba(255,255,255,0.12);color:#d0d0dc">' + moveOpts + '</select>'
         + '<button class="bt sm" type="button" data-media="setkind" data-id="' + esc(m.id) + '" data-kind="' + (isCover ? 'gallery' : 'cover') + '" style="width:100%;justify-content:center">' + (isCover ? 'Mettre en galerie' : 'Définir comme couverture') + '</button>'
         + '<button class="bt gh sm" type="button" data-media="remove" data-id="' + esc(m.id) + '" data-path="' + esc(m.storage_path || '') + '" style="width:100%;justify-content:center">Supprimer</button></div></figure>';
     }
@@ -268,6 +274,21 @@
     }
   }
 
+  function moveToProject(id, newProjectId) {
+    var client = sb();
+    if (!client || !id || !newProjectId) return;
+    client.from('portfolio_media').update({ project_id: newProjectId, kind: 'gallery' }).eq('id', id).then(function (r) {
+      if (r && r.error) throw r.error;
+      msg('Fichier déplacé vers le projet sélectionné.', true);
+      if (window.toast) window.toast.success('Fichier déplacé vers le projet cible.', 'Médiathèque');
+      load();
+    }).catch(function (e) {
+      msg('Déplacement impossible : ' + ((e && e.message) || e), false);
+      if (window.toast) window.toast.error('Déplacement impossible : ' + ((e && e.message) || e));
+      renderMedia();
+    });
+  }
+
   function bind() {
     var root = byId('ct');
     if (!root || root.__mediaBound) return;
@@ -280,8 +301,16 @@
       else if (act === 'remove') remove(button.getAttribute('data-id'), button.getAttribute('data-path'));
       else if (act === 'setkind') setKind(button.getAttribute('data-id'), button.getAttribute('data-kind'));
     });
-    var select = byId('mediaProject');
-    if (select) select.addEventListener('change', renderMedia);
+    root.addEventListener('change', function (event) {
+      var target = event.target;
+      if (!target) return;
+      if (target.id === 'mediaProject') {
+        renderMedia();
+        return;
+      }
+      var moveId = target.getAttribute('data-media-move');
+      if (moveId) moveToProject(moveId, target.value);
+    });
   }
 
   window.EA_MEDIA = { render: render, load: load };
