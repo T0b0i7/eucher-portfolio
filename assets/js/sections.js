@@ -189,6 +189,16 @@ if(!window.EA_API_READY||window.EA_ADMIN_DIRTY){
       en:adm.en||p.en
     });
   });
+  /* Projets ajoutés via le formulaire mais absents du catalogue distant. */
+  var have={};
+  P.forEach(function(p){have[String(p.slug||'').toLowerCase()]=1;have[String(p.n||'').trim().toLowerCase()]=1});
+  d.projects.forEach(function(x){
+    if(!x||!x.n||x.st!=='Publié'||/Victoria/i.test(x.n))return;
+    var sl=x.slug||(window.eaSlug?window.eaSlug(x.n):'');
+    if(have[String(sl).toLowerCase()]||have[String(x.n).trim().toLowerCase()])return;
+    have[String(sl).toLowerCase()]=1;have[String(x.n).trim().toLowerCase()]=1;
+    P.push(mapAdminProject(x));
+  });
 }
 if(d.skills&&d.skills.length){S3=d.skills;S2=S3.map(function(s){return s.n});LV=S3.map(function(s){return s.lv||80})}
 var nm=String(pr.nom||'').replace(/[<>&"]/g,'').trim().split(/\s+/),f1=nm[0]||'',f2=nm.slice(1).join(' ');

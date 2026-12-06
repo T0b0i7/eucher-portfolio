@@ -424,18 +424,43 @@ renderProjectCarousel();
     }catch(e){}
     P=items.map(function(x,i){
       var sl=x.slug||(window.eaSlug?window.eaSlug(x.n):'');
-      var adm=admByKey[sl.toLowerCase()]||admByKey[String(x.n||'').trim().toLowerCase()]||{};
+      var adm=admByKey[sl.toLowerCase()]||admByKey[String(x.n||'').trim().toLowerCase()]||null;
       var tech=Array.isArray(x.t)?x.t.slice():String(x.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
-      var admF=Array.isArray(adm.f)&&adm.f.length?adm.f:(typeof adm.f==='string'&&adm.f.trim()?adm.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):[]);
+      var admT=adm?(Array.isArray(adm.t)?adm.t.slice():String(adm.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean)):[];
+      var admF=adm?(Array.isArray(adm.f)&&adm.f.length?adm.f:(typeof adm.f==='string'&&adm.f.trim()?adm.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):[])):[];
+      /* L'admin (formulaire, localStorage) fait foi : l'API ne comble que les trous. */
       return {
-        n:x.n,c:'web',cat:x.cat||adm.cat||'',d:x.d||adm.d||'',role:x.role||adm.role||'',st:'Publié',sec:x.sec||adm.sec||'',
-        long:x.long||adm.long||x.d||adm.d||'',f:Array.isArray(x.f)&&x.f.length?x.f:admF,t:tech,m:i,u:x.u||adm.u||'',
-        preview:x.preview||x.cover||adm.preview||adm.cover||'',cover:x.cover||adm.cover||'',
+        n:(adm&&adm.n)||x.n,c:'web',cat:(adm&&adm.cat)||x.cat||'',d:(adm&&adm.d)||x.d||'',role:(adm&&adm.role)||x.role||'',st:'Publié',sec:(adm&&adm.sec)||x.sec||'',
+        long:(adm&&(adm.long||adm.d))||x.long||x.d||'',f:admF.length?admF:(Array.isArray(x.f)&&x.f.length?x.f:[]),t:admT.length?admT:tech,m:i,u:(adm&&adm.u)||x.u||'',
+        preview:(adm&&(adm.preview||adm.cover))||x.preview||x.cover||'',cover:(adm&&adm.cover)||x.cover||'',
         don:false,dl:'',slug:sl,
-        repo:x.repo||adm.repo||'',repo_visible:!!x.repo_visible,demo_visible:x.demo_visible!==false,
-        video_url:x.video_url||adm.video_url||'',impact:Array.isArray(x.impact)?x.impact:[],en:adm.en||null
+        repo:(adm&&adm.repo)||x.repo||'',repo_visible:adm&&adm.repo_visible!=null?!!adm.repo_visible:!!x.repo_visible,demo_visible:adm&&adm.demo_visible!=null?adm.demo_visible!==false:x.demo_visible!==false,
+        video_url:(adm&&adm.video_url)||x.video_url||'',impact:Array.isArray(x.impact)?x.impact:[],en:(adm&&adm.en)||null
       };
     });
+    /* Projets ajoutés dans le formulaire mais absents de l'API : on les affiche quand même. */
+    var seen={};
+    P.forEach(function(p){seen[String(p.slug||'').toLowerCase()]=1;seen[String(p.n||'').trim().toLowerCase()]=1});
+    try{
+      var admDoc=JSON.parse(localStorage.getItem('ea_admin_v1')||'null');
+      if(admDoc&&Array.isArray(admDoc.projects)){
+        admDoc.projects.forEach(function(ap){
+          if(!ap||!ap.n||ap.st!=='Publié'||/Victoria/i.test(ap.n))return;
+          var asl=ap.slug||(window.eaSlug?window.eaSlug(ap.n):'');
+          if(seen[String(asl).toLowerCase()]||seen[String(ap.n).trim().toLowerCase()])return;
+          if(asl)seen[String(asl).toLowerCase()]=1;
+          seen[String(ap.n).trim().toLowerCase()]=1;
+          var at=Array.isArray(ap.t)?ap.t.slice():String(ap.t||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
+          var af=Array.isArray(ap.f)&&ap.f.length?ap.f:(typeof ap.f==='string'&&ap.f.trim()?ap.f.split('\n').map(function(s){return s.trim()}).filter(Boolean):[]);
+          P.push({
+            n:ap.n,c:'web',cat:ap.cat||'',d:ap.d||'',role:ap.role||'',st:'Publié',sec:ap.sec||ap.cat||'',
+            long:ap.long||ap.d||'',f:af,t:at,m:P.length,u:ap.u||'',preview:ap.preview||ap.cover||'',cover:ap.cover||'',
+            don:false,dl:'',slug:asl,repo:ap.repo||'',repo_visible:!!ap.repo_visible,demo_visible:ap.demo_visible!==false,
+            video_url:ap.video_url||'',impact:Array.isArray(ap.impact)?ap.impact:[],en:ap.en||null
+          });
+        });
+      }
+    }catch(e){}
     window.EA_API_READY=true;
     document.body.dataset.dataSource='api';
     if(window.eaNotifyNewProjects) window.eaNotifyNewProjects(P);

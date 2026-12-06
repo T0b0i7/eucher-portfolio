@@ -155,7 +155,9 @@ if(f.t==='checks'){var arr=Array.isArray(Vl[f.k])?Vl[f.k]:String(Vl[f.k]==null?'
 if(f.t==='date')return '<label>'+f.l+'<input type="date" data-k="'+f.k+'" value="'+esc(String(Vl[f.k]||'').slice(0,10))+'"></label>';
 if(f.t==='number')return '<label>'+f.l+'<input type="number" min="0" step="1" data-k="'+f.k+'" value="'+esc(Vl[f.k]==null?'':Vl[f.k])+'"></label>';
 var v=Vl[f.k]==null?'':Vl[f.k];
-return '<label>'+f.l+(f.t==='area'?'<textarea data-k="'+f.k+'" rows="3">'+esc(v)+'</textarea>':f.t==='select'?'<select data-k="'+f.k+'">'+f.o.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':f.t==='range'?'<span><input data-k="'+f.k+'" type="range" min="1" max="100" value="'+(v||60)+'" style="width:85%"> <b class="rg2">'+(v||60)+'%</b></span>':'<input data-k="'+f.k+'" value="'+esc(v)+'">')+'</label>'
+var max=f.max?' maxlength="'+f.max+'"':'';
+var hint=f.h?'<small style="display:block;color:var(--mu);margin-top:3px;font-weight:400">'+f.h+'</small>':'';
+return '<label>'+f.l+(f.t==='area'?'<textarea data-k="'+f.k+'" rows="3"'+max+'>'+esc(v)+'</textarea>':f.t==='select'?'<select data-k="'+f.k+'">'+f.o.map(function(o){return '<option'+(o===v?' selected':'')+'>'+o+'</option>'}).join('')+'</select>':f.t==='range'?'<span><input data-k="'+f.k+'" type="range" min="1" max="100" value="'+(v||60)+'" style="width:85%"> <b class="rg2">'+(v||60)+'%</b></span>':'<input data-k="'+f.k+'" value="'+esc(v)+'"'+max+'>')+hint+'</label>'
 }
 var core=F.filter(function(f){return !f.advanced}).map(field).join('');
 var advanced=F.filter(function(f){return f.advanced}).map(field).join('');
@@ -193,8 +195,8 @@ return options
 }
 var catOpts=includeStored(cachedCats,p.cats),tagOpts=includeStored(cachedTags,p.tags);
 formM(id?'Modifier le projet':'Nouveau projet',[
-{k:'n',l:'Nom du projet'},
-{k:'d',l:'Description',t:'area'},
+{k:'n',l:'Nom du projet',max:70,h:'70 caractères max — un titre court s’affiche mieux sur les cartes.'},
+{k:'d',l:'Description',t:'area',max:220,h:'220 caractères max : les cartes n’en affichent que 2 lignes.'},
 {k:'cat',l:'Catégorie',t:'select',o:['Web','Mobile','IA','Design']},
 {k:'t',l:'Technologies (séparées par des virgules)'},
 {k:'u',l:'Lien du projet'},

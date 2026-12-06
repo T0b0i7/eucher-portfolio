@@ -217,6 +217,54 @@
     return { items: items, total: list.length, hasMore: offset + items.length < list.length, degraded: true, source: 'catalog' };
   }
 
+  /* L'admin (formulaire) fait foi : on recouvre les données distantes/catalogue
+     avec celles du document ea_admin_v1, et on ajoute les projets qui n'existent
+             que dans le formulaire. */
+  function adminDoc() {
+    try { return JSON.parse(window.localStorage.getItem('ea_admin_v1') || 'null'); } catch (e) { return null; }
+  }
+  function adminKey(project) {
+    return [String(project.slug || '').toLowerCase(), String(project.n || '').trim().toLowerCase()];
+  }
+  function applyAdminOverlay(items, allowAppend) {
+    var doc = adminDoc();
+    if (!doc || !Array.isArray(doc.projects)) return items;
+    var byKey = {};
+    doc.projects.forEach(function (ap) {
+      if (!ap || !ap.n) return;
+      var sl = ap.slug || slugify(ap.n);
+      byKey[String(sl).toLowerCase()] = ap;
+      byKey[String(ap.n).trim().toLowerCase()] = ap;
+    });
+    var have = {};
+    var out = items.map(function (project) {
+      var keys = adminKey(project);
+      var adm = byKey[keys[0]] || byKey[keys[1]];
+      have[keys[0]] = 1; have[keys[1]] = 1;
+      if (!adm || adm.st !== 'Publié') return project;
+      var merged = Object.assign({}, project);
+      if (adm.n) merged.n = adm.n;
+      if (adm.d) merged.d = adm.d;
+      if (adm.cat) merged.cat = adm.cat;
+      if (adm.t) merged.t = Array.isArray(adm.t) ? adm.t.slice() : String(adm.t).split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      if (adm.u) merged.u = adm.u;
+      if (adm.cover || adm.preview) merged.cover = adm.cover || adm.preview;
+      return merged;
+    });
+    if (allowAppend) doc.projects.forEach(function (ap) {
+      if (!ap || !ap.n || ap.st !== 'Publié' || /Victoria/i.test(ap.n)) return;
+      var sl = ap.slug || slugify(ap.n);
+      if (have[String(sl).toLowerCase()] || have[String(ap.n).trim().toLowerCase()]) return;
+      have[String(sl).toLowerCase()] = 1; have[String(ap.n).trim().toLowerCase()] = 1;
+      out.push({
+        n: ap.n, d: ap.d || '', cat: ap.cat || '',
+        t: Array.isArray(ap.t) ? ap.t.slice() : String(ap.t || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean),
+        slug: sl, u: ap.u || '', cover: ap.cover || ap.preview || '', st: 'published'
+      });
+    });
+    return out;
+  }
+
   function cardElement(project) {
     var link = document.createElement('a');
     link.className = 'gl-card';
@@ -306,6 +354,7 @@
       var items = (result.items || []).filter(function (project) {
         return project && (project.st === 'published' || project.st === 'Publié');
       });
+      items = applyAdminOverlay(items, reset && page === 1);
       if (reset) state.items = [];
       state.items = state.items.concat(items);
       if (reset && page === 1 && window.eaNotifyNewProjects) window.eaNotifyNewProjects(state.items);

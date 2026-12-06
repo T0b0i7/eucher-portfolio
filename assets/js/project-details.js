@@ -941,15 +941,42 @@
         .then(function (rows) {
           var doc = rows && rows[0] && rows[0].data;
           if (!doc || !isArray(doc.projects)) return;
-          try { window.localStorage.setItem('ea_admin_v1', JSON.stringify(doc)); } catch (e) {}
+          /* Ne jamais écraser un document local plus récent que le distant :
+             on garde la version la plus fraîche et on y ajoute les projets
+             distants inconnus localement. */
+          var local = null;
+          try { local = JSON.parse(window.localStorage.getItem('ea_admin_v1') || 'null'); } catch (e) {}
+          var keep = doc;
+          if (local && isArray(local.projects) && Number(local.upd || 0) > Number(doc.upd || 0)) {
+            var haveKey = {};
+            local.projects.forEach(function (p) {
+              if (!p || !p.n) return;
+              haveKey[text(p.slug || slugOf(p.n)).trim().toLowerCase()] = 1;
+              haveKey[text(p.n).trim().toLowerCase()] = 1;
+            });
+            doc.projects.forEach(function (p) {
+              if (!p || !p.n) return;
+              var k1 = text(p.slug || slugOf(p.n)).trim().toLowerCase();
+              var k2 = text(p.n).trim().toLowerCase();
+              if (haveKey[k1] || haveKey[k2]) return;
+              haveKey[k1] = 1; haveKey[k2] = 1;
+              local.projects.push(p);
+            });
+            keep = local;
+          }
+          try { window.localStorage.setItem('ea_admin_v1', JSON.stringify(keep)); } catch (e) {}
           var docMatch = null;
-          for (var m = 0; m < doc.projects.length; m += 1) {
-            var dp = doc.projects[m];
-            if (!dp || !dp.n) continue;
-            var dpSlug = text(dp.slug || slugOf(dp.n)).trim().toLowerCase();
-            if (text(dp.n).trim().toLowerCase() === remoteNameKey || (remoteSlugKey && dpSlug === remoteSlugKey)) {
-              docMatch = dp;
-              break;
+          var pools = [keep === doc ? doc : keep, doc];
+          for (var pi = 0; pi < pools.length && !docMatch; pi += 1) {
+            var pool = pools[pi] && isArray(pools[pi].projects) ? pools[pi].projects : [];
+            for (var m = 0; m < pool.length; m += 1) {
+              var dp = pool[m];
+              if (!dp || !dp.n) continue;
+              var dpSlug = text(dp.slug || slugOf(dp.n)).trim().toLowerCase();
+              if (text(dp.n).trim().toLowerCase() === remoteNameKey || (remoteSlugKey && dpSlug === remoteSlugKey)) {
+                docMatch = dp;
+                break;
+              }
             }
           }
           if (docMatch) renderProject(buildProject(base, docMatch));
