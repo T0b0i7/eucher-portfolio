@@ -846,9 +846,28 @@ body:not(.sh-pal) #palbtn,body:not(.sh-pal) #pal{display:none!important}
 .cvp .cvk b{display:inline;margin-right:8px}.cvp .cvk span+span::before{content:', '}.cvp .cvl span+span::before{content:' · '}
 @media(max-width:900px){.jgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.skl{grid-template-columns:repeat(auto-fill,minmax(98px,1fr))}}
-#cvBtn3{display:none}body.no-journey #cvBtn3{display:inline-block}
+#cvBtn3{display:inline-flex}
 body.no-journey #journey,body.no-journey nav a[href="#journey"]{display:none!important}
 body.hide-cv #cvBtn,body.hide-cv #cvBtn2,body.hide-cv #cvBtn3,body.hide-cv #cv{display:none!important}
+.cert-wrap{margin:24px 0 28px}
+.cert-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.cert-filters{display:flex;flex-wrap:wrap;gap:6px}
+.cert-filters button{background:#121216;color:#d1d5db;border:1px solid #2c2c34;padding:6px 12px;min-height:36px;font:600 12px Inter,Oswald,sans-serif;cursor:pointer;border-radius:99px;transition:background-color .2s,border-color .2s,color .2s}
+.cert-filters button:hover{border-color:var(--red);color:#fff}
+.cert-filters button.on{background:var(--red);border-color:var(--red);color:#fff}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.cert-card{background:#121216;border:1px solid #26262e;border-left:3px solid var(--red);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s}
+.cert-card:hover{border-color:var(--red);transform:translateY(-2px)}
+.cert-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:600 11px Inter,Oswald,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.cert-issuer{color:var(--red);background:rgba(230,0,18,.12);border:1px solid rgba(230,0,18,.3);padding:2px 8px;border-radius:99px}
+.cert-date{color:#9ca3af}
+.cert-title{margin:0;font:600 15px/1.35 Inter,system-ui,sans-serif;color:#fff}
+.cert-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:4px;font-size:12px}
+.cert-cid{color:#9ca3af;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;background:#0a0a0d;padding:2px 7px;border-radius:4px;border:1px solid #23232a}
+.cert-link{color:#fff;text-decoration:none;font-weight:600;font-size:12px;display:inline-flex;align-items:center;gap:4px;min-height:32px;border-bottom:1px solid var(--red);transition:color .2s}
+.cert-link:hover{color:var(--red)}
+.cert-more{background:transparent;color:#fff;border:1px solid #3a3a44;padding:8px 16px;min-height:40px;font:600 13px Inter,Oswald,sans-serif;cursor:pointer;border-radius:8px;transition:border-color .2s,background-color .2s}
+.cert-more:hover{border-color:var(--red);background:rgba(230,0,18,.08)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .cv-cert-list{list-style:none;padding:0;margin:6px 0 12px}
 .cv-cert-list li{padding:4px 0;border-bottom:1px solid #eee;font-size:14px}

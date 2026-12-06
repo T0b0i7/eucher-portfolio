@@ -122,14 +122,63 @@ function seq(ol){var items=[].slice.call(ol.children);items.forEach(function(li)
 function run(){ol.classList.add('go');items.forEach(function(li,i){setTimeout(function(){li.classList.add('show');[].forEach.call(li.querySelectorAll('.kf b'),cu)},window.CALM?0:i*750)})}
 if(window.CALM||!window.IntersectionObserver){items.forEach(function(li){li.classList.add('show')});ol.classList.add('go');return}
 var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.12});o.observe(ol)}
+var CERT_FILTER='all',CERT_EXPANDED=false;
+function drawCerts(cert){
+  var wrap=document.getElementById('certWrap'),grid=document.getElementById('tlCert'),flt=document.getElementById('certFilters'),moreWrap=document.getElementById('certMoreWrap');
+  if(!grid)return;
+  if(!cert||!cert.length){if(wrap)wrap.hidden=true;return;}
+  if(wrap)wrap.hidden=false;
+  var en=window.LANG==='en';
+  var counts={},issuers=[];
+  cert.forEach(function(c){
+    var iss=String((c&&c.o)||'Autre').trim();
+    if(!counts[iss]){counts[iss]=0;issuers.push(iss);}
+    counts[iss]++;
+  });
+  if(CERT_FILTER!=='all'&&!counts[CERT_FILTER])CERT_FILTER='all';
+  if(flt){
+    if(issuers.length>1){
+      var pills=[{k:'all',l:(en?'All':'Toutes')+' ('+cert.length+')'}].concat(issuers.map(function(iss){return {k:iss,l:iss+' ('+counts[iss]+')'}}));
+      flt.innerHTML=pills.map(function(p){return '<button type="button" class="'+(p.k===CERT_FILTER?'on':'')+'" data-cert-flt="'+E(p.k)+'">'+E(p.l)+'</button>'}).join('');
+      if(!flt.__bound){
+        flt.__bound=true;
+        flt.addEventListener('click',function(e){
+          var b=e.target.closest('[data-cert-flt]');
+          if(!b)return;
+          CERT_FILTER=b.getAttribute('data-cert-flt')||'all';
+          drawCerts(cert);
+        });
+      }
+    }else{flt.innerHTML='';}
+  }
+  var filtered=CERT_FILTER==='all'?cert:cert.filter(function(c){return String((c&&c.o)||'Autre').trim()===CERT_FILTER});
+  var limit=(CERT_FILTER==='all'&&!CERT_EXPANDED&&filtered.length>4)?4:filtered.length;
+  var visible=filtered.slice(0,limit);
+  grid.innerHTML=visible.map(function(c){
+    var linkTxt=en?'View credential ↗':'Afficher le diplôme ↗';
+    return '<article class="cert-card">'
+      +'<div class="cert-top"><span class="cert-issuer">'+E(c.o||'Certification')+'</span>'+(c.p?'<span class="cert-date">'+E(c.p)+'</span>':'')+'</div>'
+      +'<h4 class="cert-title">'+E(c.t)+'</h4>'
+      +((c.cid||c.u)?'<div class="cert-foot">'+(c.cid?'<span class="cert-cid">ID: '+E(c.cid)+'</span>':'<span></span>')+(c.u?'<a class="cert-link" href="'+E(c.u)+'" target="_blank" rel="noopener noreferrer">'+linkTxt+'</a>':'')+'</div>':'')
+      +'</article>';
+  }).join('');
+  if(moreWrap){
+    if(CERT_FILTER==='all'&&filtered.length>4){
+      var moreTxt=CERT_EXPANDED?(en?'Show fewer certifications':'Réduire la liste'):((en?'Show all certifications':'Afficher toutes les certifications')+' ('+filtered.length+')');
+      moreWrap.innerHTML='<button type="button" class="cert-more" id="certMoreBtn">'+E(moreTxt)+'</button>';
+      var btn=document.getElementById('certMoreBtn');
+      if(btn)btn.onclick=function(){CERT_EXPANDED=!CERT_EXPANDED;drawCerts(cert);};
+    }else{moreWrap.innerHTML='';}
+  }
+}
 function drawJ(){var d;try{d=JSON.parse(localStorage.getItem('ea_admin_v1'))}catch(e){d=null}
 var ex=(d&&d.exp)||SEED_EXP,ed=(d&&d.edu)||SEED_EDU,cert=(d&&Array.isArray(d.cert)&&d.cert.length>2?d.cert:(window.SEED_CERT||[])),pr=(d&&d.profile)||SEED_PROFILE;
 function it(x){var b=String(x.d||'').split('\n').filter(function(l){return l.trim()}),sp=[x.o,x.l].filter(Boolean).map(function(v){return '<span>'+E(v)+'</span>'}).join(''),now=/pr[ée]sent/i.test(x.p||''),tg=String(x.s||'').split(',').map(function(t){return t.trim()}).filter(Boolean).map(function(t){return '<span>'+E(t)+'</span>'}).join('');
-return '<li>'+lgo(x)+'<div class="tbd"><div class="tp">'+E(x.p||'')+(now?'<span class="cur">En cours</span>':'')+'</div><h4>'+E(x.t)+'</h4>'+(sp?'<div class="to">'+sp+'</div>':'')+(b.length?'<ul>'+b.map(function(l){return '<li>'+E(l.trim())+'</li>'}).join('')+'</ul>':'')+(x.k?'<div class="kfs">'+kfs(x.k)+'</div>':'')+(tg?'<div class="tg3">'+tg+'</div>':'')+(x.cid?'<div class="meta"><small>ID : '+E(x.cid)+'</small></div>':'')+(x.u?'<div style="margin-top:8px"><a class="all-projects" style="margin-top:0;min-height:36px" href="'+E(x.u)+'" target="_blank" rel="noopener noreferrer">Afficher le diplôme →</a></div>':'')+'</div></li>'}
+return '<li>'+lgo(x)+'<div class="tbd"><div class="tp">'+E(x.p||'')+(now?'<span class="cur">En cours</span>':'')+'</div><h4>'+E(x.t)+'</h4>'+(sp?'<div class="to">'+sp+'</div>':'')+(b.length?'<ul>'+b.map(function(l){return '<li>'+E(l.trim())+'</li>'}).join('')+'</ul>':'')+(x.k?'<div class="kfs">'+kfs(x.k)+'</div>':'')+(tg?'<div class="tg3">'+tg+'</div>':'')+'</div></li>'}
 function ch(s){return String(s||'').split(',').map(function(x){return x.trim()}).filter(Boolean).map(function(x){return '<span>'+E(x)+'</span>'}).join('')}
-var a=document.getElementById('tlExp'),b=document.getElementById('tlEdu'),c=document.getElementById('tlCert');if(!a||!b)return;
+var a=document.getElementById('tlExp'),b=document.getElementById('tlEdu');if(!a||!b)return;
 a.className='tl';b.className='tl';a.innerHTML=ex.map(it).join('');b.innerHTML=ed.map(it).join('');
-if(c){c.className='tl';c.innerHTML=cert.map(it).join('');seq(c)}
+drawCerts(cert);
 document.getElementById('jLang').innerHTML=ch(pr.langues);document.getElementById('jInt').innerHTML=ch(pr.interets);
 seq(a);seq(b);reveal(document.querySelectorAll('#jLang span,#jInt span'))}
 var AUD='cli';
