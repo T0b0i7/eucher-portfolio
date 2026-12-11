@@ -73,6 +73,34 @@ test('accueil : la version anglaise traduit les textes de présentation, le tick
   assert.doesNotMatch(page.document.querySelector('#mq1 .mqt').textContent, /Clean code|Real-world impact/);
 });
 
+test('accueil : parcours présenté en accordéons compactes', (t) => {
+  const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html');
+  t.after(() => page.close());
+
+  const experiences = page.document.querySelectorAll('#tlExp .journey-detail');
+  const education = page.document.querySelectorAll('#tlEdu .journey-detail');
+
+  assert.ok(experiences.length >= 1, 'une expérience doit être rendue');
+  assert.ok(education.length >= 1, 'une formation doit être rendue');
+  assert.equal(experiences[0].hasAttribute('open'), true, 'première expérience ouverte');
+  for (const detail of [...experiences, ...education]) {
+    assert.ok(detail.querySelector(':scope > summary'), 'chaque accordéon doit avoir un summary');
+  }
+});
+
+test('accueil : parcours utilise les données locales personnalisées', (t) => {
+  const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html', {
+    seedLocalStorage: {
+      exp: [{ id: 99, t: 'Custom role', o: 'Custom org', l: 'Remote', p: '2026', d: 'Custom detail' }],
+      edu: []
+    }
+  });
+  t.after(() => page.close());
+
+  assert.match(page.document.getElementById('tlExp').textContent, /Custom role/);
+  assert.match(page.document.getElementById('tlExp').textContent, /Custom org/);
+});
+
 test('fiche projet : rendu complet pour akoue-app', async (t) => {
   const page = loadPage('project.html', PROJECT_SCRIPTS, 'http://localhost/project.html?project=akoue-app');
   t.after(() => page.close());
