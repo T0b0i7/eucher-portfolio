@@ -1,7 +1,9 @@
 // Non-régression DOM du portfolio : accueil (7 projets) et fiches projet.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loadPage, INDEX_SCRIPTS, PROJECT_SCRIPTS } from './helpers.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadPage, INDEX_SCRIPTS, PROJECT_SCRIPTS, repoRoot } from './helpers.mjs';
 
 const EXPECTED = [
   'Akouè App',
@@ -12,6 +14,40 @@ const EXPECTED = [
   'Portefolio.OS',
   'Vigilance BJ'
 ];
+
+test('écran de chargement : loader Yin-Yang et salutation rétro', (t) => {
+  const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html');
+  t.after(() => page.close());
+
+  const splash = page.document.getElementById('ea-splash');
+  const loader = splash.querySelector('.loader');
+  const welcome = splash.querySelector('[role="status"]');
+  const highlight = welcome.querySelector('.ea-sp-highlight');
+  const css = fs.readFileSync(path.join(repoRoot, 'assets/css/splash.css'), 'utf8');
+
+  assert.ok(loader, 'loader Yin-Yang absent');
+  assert.equal(loader.getAttribute('aria-hidden'), 'true');
+  assert.equal(splash.hasAttribute('aria-hidden'), false, 'la salutation doit être accessible');
+  assert.equal(welcome.textContent.trim(), 'Mesdames et Messieurs, soyez les bienvenus dans mon univers.');
+  assert.equal(welcome.getAttribute('lang'), 'fr');
+  assert.ok(highlight, 'accent de salutation absent');
+  assert.equal(highlight.textContent, 'bienvenus');
+  assert.equal(splash.querySelector('.ea-sp-logo'), null);
+  assert.equal(splash.querySelector('.ea-sp-bar'), null);
+  assert.match(css, /\.loader\s*\{/);
+  assert.match(css, /--color-1:\s*#fff/);
+  assert.match(css, /--color-2:\s*#de3500/);
+  assert.match(css, /yinYang/);
+  assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)[\s\S]*?animation:\s*none/);
+  assert.match(css, /#ea-splash\s+\.ea-sp-in\s*\{[^}]*box-sizing:\s*border-box/s);
+  assert.match(css, /#ea-splash\s+\.ea-sp-welcome\s*\{[^}]*width:\s*100%/s);
+  assert.match(css, /#ea-splash\s+\.ea-sp-welcome\s*\{[^}]*background:\s*#fff/);
+  assert.match(css, /#ea-splash\s+\.ea-sp-welcome\s*\{[^}]*color:\s*#080808/);
+  assert.match(css, /#ea-splash\s+\.ea-sp-welcome\s*\{[^}]*border:\s*2px solid #000/);
+  assert.match(css, /box-shadow:\s*7px 7px 0 #e60012/);
+  assert.match(css, /transform:\s*rotate\(-2deg\)/);
+  assert.match(css, /#ea-splash\s+\.ea-sp-highlight\s*\{[^}]*color:\s*#e60012/);
+});
 
 test('accueil : le carrousel affiche les 7 projets publiés et 7 pastilles', (t) => {
   const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html');

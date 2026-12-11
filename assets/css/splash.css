@@ -1,21 +1,27 @@
-/* Écran de chargement — logo EA, animation légère (transform/opacity uniquement). */
+/* Écran de chargement — salutation d’accueil et loader Yin-Yang. */
 #ea-splash{position:fixed;inset:0;z-index:9999;background:#050505;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}
 #ea-splash.out{opacity:0;pointer-events:none}
-#ea-splash .ea-sp-in{position:relative;text-align:center;font-family:Inter,system-ui,sans-serif;color:#8a8a8a}
-
-/* Halo discret derrière le logo */
-#ea-splash .ea-sp-glow{position:absolute;left:50%;top:46px;width:260px;height:260px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(230,0,18,.28),transparent 65%);filter:blur(6px);pointer-events:none;animation:eaSpGlow 2.4s ease-in-out infinite}
-
-/* Logo : entrée en fondu + légère mise à l'échelle, puis respiration douce */
-#ea-splash .ea-sp-logo{position:relative;display:block;width:clamp(84px,22vw,112px);height:auto;margin:0 auto;opacity:0;transform:scale(.86);animation:eaSpIn .7s cubic-bezier(.2,.8,.2,1) .05s forwards, eaSpBreathe 2.6s ease-in-out .8s infinite;filter:drop-shadow(0 10px 28px rgba(230,0,18,.35))}
-
-/* Barre de progression */
-#ea-splash .ea-sp-bar{width:min(240px,60vw);height:3px;background:#1c1c1c;margin:30px auto 14px;border-radius:99px;overflow:hidden}
-#ea-splash .ea-sp-bar i{display:block;height:100%;width:40%;background:linear-gradient(90deg,#e60012,#ff5a63);border-radius:99px;animation:eaSpSlide 1s ease-in-out infinite}
-#ea-splash p{font-size:12px;letter-spacing:.18em;text-transform:uppercase;margin:0;opacity:0;animation:eaSpIn .6s ease .35s forwards}
-
-@keyframes eaSpIn{to{opacity:1;transform:scale(1)}}
-@keyframes eaSpBreathe{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
-@keyframes eaSpGlow{0%,100%{opacity:.5}50%{opacity:.9}}
-@keyframes eaSpSlide{0%{transform:translateX(-110%)}100%{transform:translateX(360%)}}
-@media (prefers-reduced-motion:reduce){#ea-splash .ea-sp-logo,#ea-splash .ea-sp-glow,#ea-splash .ea-sp-bar i,#ea-splash p{animation:none;opacity:1;transform:none}}
+#ea-splash .ea-sp-in{box-sizing:border-box;width:min(90vw,560px);padding:24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px}
+#ea-splash .ea-sp-welcome{box-sizing:border-box;width:100%;max-width:28ch;margin:0;padding:15px 16px;background:#fff;color:#080808;border:2px solid #000;box-shadow:7px 7px 0 #e60012;transform:rotate(-2deg);font:600 clamp(14px,1.5vw,18px)/1.2 Oswald,"Arial Narrow",sans-serif;letter-spacing:.015em;text-transform:uppercase}
+#ea-splash .ea-sp-highlight{color:#e60012}
+.loader{
+  --color-1:#fff;
+  --color-2:#de3500;
+  --size:1px;
+  width:calc(96 * var(--size));
+  box-sizing:content-box;
+  height:calc(48 * var(--size));
+  flex:none;
+  background:var(--color-1);
+  border-color:var(--color-2);
+  border-style:solid;
+  border-width:calc(2 * var(--size)) calc(2 * var(--size)) calc(50 * var(--size));
+  border-radius:100%;
+  position:relative;
+  animation:3s yinYang linear infinite;
+}
+.loader::before,.loader::after{content:'';position:absolute;top:50%;border-radius:100%;width:calc(12 * var(--size));height:calc(12 * var(--size));box-sizing:content-box}
+.loader::before{left:0;background:var(--color-1);border:calc(18 * var(--size)) solid var(--color-2)}
+.loader::after{left:50%;background:var(--color-2);border:calc(18 * var(--size)) solid var(--color-1)}
+@keyframes yinYang{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.loader{animation:none}}
