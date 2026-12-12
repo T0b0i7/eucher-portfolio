@@ -2,13 +2,8 @@
 // Model adapter OpenAI-compatible : OPENAI_BASE_URL (défaut api.openai.com/v1),
 // OPENAI_API_KEY, OPENAI_MODEL. Sécurité : JWT + is_owner() obligatoires.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
-const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+import { corsForOrigin } from '../_shared/cors.mjs';
+const json = (body, status = 200, corsHeaders = {}) => new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 
 function tools() {
   return [
@@ -104,23 +99,30 @@ async function runTool(admin, name, args) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
+  const cors = corsForOrigin(
+    req.headers.get('Origin'),
+    Deno.env.get('PORTFOLIO_ALLOWED_ORIGINS') || '',
+    'authorization, x-client-info, apikey, content-type'
+  );
+  const respond = (body, status = 200) => json(body, status, cors.headers);
+  if (!cors.allowed) return new Response('Origin not allowed', { status: 403, headers: cors.headers });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors.headers });
+  if (req.method !== 'POST') return respond({ error: 'Méthode non autorisée' }, 405);
   const admin = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
-  if (!token) return json({ error: 'Non autorisé' }, 401);
+  if (!token) return respond({ error: 'Non autorisé' }, 401);
   const userClient = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_ANON_KEY') || '', { global: { headers: { Authorization: `Bearer ${token}` } } });
   const { data: userData, error: userError } = await userClient.auth.getUser(token);
-  if (userError || !userData || !userData.user) return json({ error: 'Non autorisé' }, 401);
+  if (userError || !userData || !userData.user) return respond({ error: 'Non autorisé' }, 401);
   const { data: owner } = await userClient.rpc('is_owner');
-  if (owner !== true) return json({ error: 'Non autorisé' }, 401);
+  if (owner !== true) return respond({ error: 'Non autorisé' }, 401);
 
   const body = await req.json().catch(() => ({}));
-  if (body.tool) { try { const result = await runTool(admin, String(body.tool), body.args || {}); return json({ ok: true, tool: body.tool, result }); } catch (e) { return json({ error: String(e.message || e) }, 500); } }
+  if (body.tool) { try { const result = await runTool(admin, String(body.tool), body.args || {}); return respond({ ok: true, tool: body.tool, result }); } catch (e) { return respond({ error: String(e.message || e) }, 500); } }
   const message = String(body.message || '').slice(0, 4000);
-  if (!message) return json({ error: 'Message requis' }, 400);
+  if (!message) return respond({ error: 'Message requis' }, 400);
   const apiKey = Deno.env.get('OPENAI_API_KEY') || '';
-  if (!apiKey) return json({ error: 'LLM non configuré (OPENAI_API_KEY manquant)' }, 503);
+  if (!apiKey) return respond({ error: 'LLM non configuré (OPENAI_API_KEY manquant)' }, 503);
   const base = (Deno.env.get('OPENAI_BASE_URL') || 'https://api.openai.com/v1').replace(/\/$/, '');
   const model = Deno.env.get('OPENAI_MODEL') || 'gpt-4o-mini';
 
@@ -136,14 +138,14 @@ Deno.serve(async (req) => {
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, messages, tools: tools(), tool_choice: 'auto', temperature: 0.2 })
     });
-    if (!response.ok) return json({ error: `LLM ${response.status}`, detail: (await response.text()).slice(0, 500) }, 502);
+    if (!response.ok) return respond({ error: `LLM ${response.status}`, detail: (await response.text()).slice(0, 500) }, 502);
     const data = await response.json();
     const choice = data.choices && data.choices[0];
     const msg = choice && choice.message;
-    if (!msg) return json({ error: 'Réponse LLM vide' }, 502);
+    if (!msg) return respond({ error: 'Réponse LLM vide' }, 502);
     messages.push(msg);
     const calls = msg.tool_calls || [];
-    if (!calls.length) return json({ ok: true, answer: msg.content || '', actions, model });
+    if (!calls.length) return respond({ ok: true, answer: msg.content || '', actions, model });
     for (const call of calls) {
       let args = {};
       try { args = JSON.parse(call.function.arguments || '{}'); } catch (_) { args = {}; }
@@ -152,5 +154,5 @@ Deno.serve(async (req) => {
       messages.push({ role: 'tool', tool_call_id: call.id, content: JSON.stringify(result).slice(0, 12000) });
     }
   }
-  return json({ ok: true, answer: 'Limite d’étapes atteinte — précise la demande.', actions, model });
+  return respond({ ok: true, answer: 'Limite d’étapes atteinte — précise la demande.', actions, model });
 });

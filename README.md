@@ -38,7 +38,7 @@ Le menu de l’accueil : Projets · Compétences · Parcours · **Prestations** 
 - `prestations.html` / `boutique.html` : pages dédiées (copient les sections de l’accueil).
 - `motion-design.html`, `404.html` : page vidéo et page 404.
 - `sitemap.xml`, `robots.txt`, `.nojekyll` : SEO / hébergement.
-- `vercel.json` : en-têtes de sécurité (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`) et cache 1 h des assets.
+- `vercel.json` : en-têtes de sécurité (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `HSTS`, `CSP`) et cache 1 h des assets.
 - `.vercelignore` : exclut docs, tests, scripts, supabase du déploiement statique.
 
 ### Styles (`assets/css/`)
@@ -96,8 +96,20 @@ Le menu de l’accueil : Projets · Compétences · Parcours · **Prestations** 
 
 - `migrations/` : P0 (schéma, RLS/storage, projection), P1 (recherche), P2 (taxonomie, hiérarchie), diagnostic login, P3/P6 GitHub.
 - `seed/` : `2026-11-14-projects.sql` (**7 projets publiés** — NaviGarde IA étant « En cours »), `2026-11-14-taxonomy.sql`.
-- Racine SQL : `schema-complete.sql` (base neuve), `migration-securite.sql` (base existante), **`fix-delete-where.sql`** (corrige `DELETE requires a WHERE clause` — safeupdate — à exécuter une fois dans le SQL Editor), `import-projects.sql`, `publier-nouveaux-projets.sql`, `ajouter-teaser-video.sql`.
+- Racine SQL : `schema-complete.sql` (base neuve), `migration-securite.sql` (base existante), **`fix-delete-where.sql`** (corrige `DELETE requires a WHERE clause` — safeupdate — à exécuter une fois dans le SQL Editor), `import-projects.sql` (désactivé; échoue avant toute écriture), `publier-nouveaux-projets.sql`, `ajouter-teaser-video.sql`.
 - `functions/` : Edge Functions `github-inventory`, `github-sync`, `jarvis`.
+
+#### Edge Function CORS
+
+Configure les origines exactes autorisées dans les secrets Supabase avant d’utiliser les fonctions depuis le navigateur :
+
+```sh
+supabase secrets set PORTFOLIO_ALLOWED_ORIGINS=https://eucherabattiportfolio.vercel.app
+```
+
+Ajoute uniquement les autres origines réellement utilisées, séparées par des virgules (par exemple GitHub Pages ou `http://localhost:3000` en développement). Sans cette variable, les requêtes navigateur vers les Edge Functions sont refusées. L’allowlist CORS ne remplace pas l’authentification JWT et les contrôles `is_owner()`.
+
+Pour les webhooks GitHub, configure aussi `GITHUB_WEBHOOK_SECRET` dans Supabase avec la même valeur que dans le webhook GitHub. Les événements sans secret ou signature valide sont rejetés.
 
 ### Docs, tests, scripts
 

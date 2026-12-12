@@ -18,8 +18,8 @@
 --   (uniquement 'projects'). Le trigger sync_portfolio_tables() réécrit alors
 --   TOUTES les tables normalisées à partir de ce document partiel : les autres
 --   clés (profile, settings, exp, skills, posts…) sont écrasées, et le téléphone
---   peut être réintroduit. Le rendre obsolète est volontaire ; le fichier n'est
---   pas modifié ici.
+--   peut être réintroduit. Le fichier import-projects.sql est maintenant
+--   bloqué par une exception exécutée avant toute écriture.
 -- ============================================================================
 
 begin;

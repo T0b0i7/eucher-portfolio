@@ -41,13 +41,12 @@ test('admin projets : cases à cocher, dates, ordre et aperçu', () => {
   assert.match(admin, /window\.open\('project\.html/);
 });
 
-test('connexion admin : vérification serveur is_owner et diagnostic', () => {
+test('connexion admin : ownership vérifiée côté serveur et refus générique', () => {
   assert.match(admin, /SB\.rpc\('is_owner'\)/);
-  assert.match(admin, /compte détecté/);
   assert.match(admin, /attempt<3/);
+  assert.doesNotMatch(admin, /compte détecté|__ADMIN_DIAG|\[uid\s*:/);
 });
 
-test('connexion admin : diagnostic serveur journalisé', () => {
-  assert.match(admin, /log_admin_attempt/);
-  assert.match(admin, /__ADMIN_DIAG/);
+test('connexion admin : ne transmet aucun diagnostic sensible au navigateur', () => {
+  assert.doesNotMatch(admin, /log_admin_attempt|__ADMIN_DIAG/);
 });

@@ -8,15 +8,11 @@
 //  - POST { projectId?: uuid, repo?: "owner/name", limit?: number }
 //  - ou webhook GitHub "push" avec header x-hub-signature-256 + GITHUB_WEBHOOK_SECRET.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsForOrigin } from '../_shared/cors.mjs';
+import { verifyGitHubSignature } from '../_shared/webhook-signature.mjs';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-hub-signature-256, x-github-event',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
-
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+function json(body, status = 200, corsHeaders = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 }
 
 function classify(message) {
@@ -98,43 +94,45 @@ async function syncRepository(admin, project, fullName, limit) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
+  const cors = corsForOrigin(
+    req.headers.get('Origin'),
+    Deno.env.get('PORTFOLIO_ALLOWED_ORIGINS') || '',
+    'authorization, x-client-info, apikey, content-type, x-hub-signature-256, x-github-event'
+  );
+  const respond = (body, status = 200) => json(body, status, cors.headers);
+  if (!cors.allowed) return new Response('Origin not allowed', { status: 403, headers: cors.headers });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors.headers });
+  if (req.method !== 'POST') return respond({ error: 'Méthode non autorisée' }, 405);
 
   const admin = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
+  const rawBody = await req.text();
   let payload = {};
-  try { payload = await req.json(); } catch (_) { payload = {}; }
+  try { payload = rawBody ? JSON.parse(rawBody) : {}; } catch (_) { payload = {}; }
 
-  // Webhook GitHub signé (optionnel)
+  // Webhook GitHub: every event requires a valid signature over the raw body.
   const event = req.headers.get('x-github-event');
   if (event) {
     const secret = Deno.env.get('GITHUB_WEBHOOK_SECRET') || '';
     const signature = req.headers.get('x-hub-signature-256') || '';
-    if (secret && signature) {
-      const body = JSON.stringify(payload);
-      const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-      const digest = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
-      const expected = 'sha256=' + Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-      if (expected !== signature) return json({ error: 'Signature invalide' }, 401);
-    }
+    if (!await verifyGitHubSignature(rawBody, secret, signature)) return respond({ error: 'Signature invalide' }, 401);
     if (event === 'push' && payload.repository) {
       const fullName = payload.repository.full_name;
       const { data: repoRow } = await admin.from('portfolio_github_repositories').select('project_id').eq('full_name', fullName).maybeSingle();
-      if (!repoRow) return json({ ignored: 'dépôt non associé' }, 202);
+      if (!repoRow) return respond({ ignored: 'dépôt non associé' }, 202);
       const { data: project } = await admin.from('portfolio_projects').select('id').eq('id', repoRow.project_id).maybeSingle();
-      if (!project) return json({ ignored: 'projet absent' }, 202);
+      if (!project) return respond({ ignored: 'projet absent' }, 202);
       try {
         const result = await syncRepository(admin, project, fullName, 30);
-        return json({ ok: true, ...result });
+        return respond({ ok: true, ...result });
       } catch (error) {
-        return json({ error: String(error.message || error) }, 502);
+        return respond({ error: String(error.message || error) }, 502);
       }
     }
-    return json({ ignored: event }, 202);
+    return respond({ ignored: event }, 202);
   }
 
   const user = await verifyOwner(req, admin);
-  if (!user) return json({ error: 'Non autorisé' }, 401);
+  if (!user) return respond({ error: 'Non autorisé' }, 401);
 
   const limit = Number(payload.limit || 30);
   let project = null;
@@ -147,12 +145,12 @@ Deno.serve(async (req) => {
     project = data;
   }
   const fullName = String(payload.repo || repoFromUrl(project && project.repo_url));
-  if (!project || !fullName) return json({ error: 'Projet ou dépôt introuvable (repo_url manquant ?)' }, 400);
+  if (!project || !fullName) return respond({ error: 'Projet ou dépôt introuvable (repo_url manquant ?)' }, 400);
 
   try {
     const result = await syncRepository(admin, project, fullName, limit);
-    return json({ ok: true, user: user.email || user.id, ...result });
+    return respond({ ok: true, user: user.email || user.id, ...result });
   } catch (error) {
-    return json({ error: String(error.message || error) }, 502);
+    return respond({ error: String(error.message || error) }, 502);
   }
 });
