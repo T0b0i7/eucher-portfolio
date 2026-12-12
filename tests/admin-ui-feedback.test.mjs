@@ -6,7 +6,7 @@ import { INDEX_SCRIPTS, loadPage, repoRoot } from './helpers.mjs';
 
 const adminScript = fs.readFileSync(path.join(repoRoot, 'assets/js/admin.js'), 'utf8');
 
-function fakeSupabase() {
+function fakeSupabase({ isOwner = true, rpcCalls = [] } = {}) {
   function query() {
     const result = { data: [], error: null };
     const chain = {
@@ -28,12 +28,18 @@ function fakeSupabase() {
       }),
       onAuthStateChange() {}
     },
-    rpc: () => Promise.resolve({ data: true, error: null }),
+    rpc(name) {
+      rpcCalls.push(name);
+      return Promise.resolve({
+        data: name === 'is_owner' ? isOwner : { uid: 'private-user-id', role: 'authenticated', owner: false, adminRows: 2 },
+        error: null
+      });
+    },
     from: query
   };
 }
 
-async function loadAdminUI(t) {
+async function loadAdminUI(t, supabaseOptions, { requestAdmin = true } = {}) {
   const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html');
   t.after(() => page.close());
 
@@ -72,11 +78,13 @@ async function loadAdminUI(t) {
   }));
 
   window.eaPush = () => {};
-  window.supabase = { createClient: () => fakeSupabase() };
+  window.supabase = { createClient: () => fakeSupabase(supabaseOptions) };
   window.eval(adminScript);
-  window.__requestAdmin();
-  await new Promise((resolve) => setTimeout(resolve, 0));
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  if (requestAdmin) {
+    window.__requestAdmin();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  }
 
   return { window, document };
 }
@@ -147,6 +155,22 @@ test('admin confirmation : modale danger dédiée pour la suppression avec annul
   modal.querySelector('[data-a="ms"]').click();
   assert.equal(modal.classList.contains('open'), false);
   assert.equal(confirmed, true);
+});
+
+test('admin denial : does not reveal account identity or authorization diagnostics', async (t) => {
+  const rpcCalls = [];
+  const { window, document } = await loadAdminUI(t, { isOwner: false, rpcCalls }, { requestAdmin: false });
+  window.setTimeout = (callback) => {
+    callback();
+    return 0;
+  };
+  window.__requestAdmin();
+  for (let i = 0; i < 10; i += 1) await Promise.resolve();
+
+  const denialText = document.querySelector('#lg').textContent;
+  assert.match(denialText, /compte GitHub n’est pas autorisé/i);
+  assert.doesNotMatch(denialText, /private-user-id|authenticated|owner|admins/i);
+  assert.ok(!rpcCalls.includes('log_admin_attempt'));
 });
 
 test('admin projet : la suppression ouvre la modale de confirmation puis affiche un toast danger', async (t) => {

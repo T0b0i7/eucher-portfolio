@@ -3,14 +3,10 @@
 // forks. Aucune publication automatique : le catalogue reste privé (RLS owner).
 // Secrets : GITHUB_TOKEN, SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { corsForOrigin } from '../_shared/cors.mjs';
 
-const CORS = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-  'Access-Control-Allow-Methods': 'POST, OPTIONS'
-};
-function json(body, status = 200) {
-  return new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
+function json(body, status = 200, corsHeaders = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
 }
 async function gh(path) {
   const token = Deno.env.get('GITHUB_TOKEN') || '';
@@ -81,11 +77,18 @@ async function mapRepo(admin, repo, withDetails) {
 }
 
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
-  if (req.method !== 'POST') return json({ error: 'Méthode non autorisée' }, 405);
+  const cors = corsForOrigin(
+    req.headers.get('Origin'),
+    Deno.env.get('PORTFOLIO_ALLOWED_ORIGINS') || '',
+    'authorization, x-client-info, apikey, content-type'
+  );
+  const respond = (body, status = 200) => json(body, status, cors.headers);
+  if (!cors.allowed) return new Response('Origin not allowed', { status: 403, headers: cors.headers });
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors.headers });
+  if (req.method !== 'POST') return respond({ error: 'Méthode non autorisée' }, 405);
   const admin = createClient(Deno.env.get('SUPABASE_URL') || '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '');
   const user = await verifyOwner(req, admin);
-  if (!user) return json({ error: 'Non autorisé' }, 401);
+  if (!user) return respond({ error: 'Non autorisé' }, 401);
 
   let payload = {};
   try { payload = await req.json(); } catch (_) { payload = {}; }
@@ -117,7 +120,7 @@ Deno.serve(async (req) => {
     if (error) { failed += chunk.length; } else { upserted += chunk.length; }
   }
 
-  return json({
+  return respond({
     ok: true,
     user: user.email || user.id,
     discovered: repos.length,

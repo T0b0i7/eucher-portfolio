@@ -38,7 +38,7 @@ Le menu de l’accueil : Projets · Compétences · Parcours · **Prestations** 
 - `prestations.html` / `boutique.html` : pages dédiées (copient les sections de l’accueil).
 - `motion-design.html`, `404.html` : page vidéo et page 404.
 - `sitemap.xml`, `robots.txt`, `.nojekyll` : SEO / hébergement.
-- `vercel.json` : en-têtes de sécurité (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`) et cache 1 h des assets.
+- `vercel.json` : en-têtes de sécurité (`nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `HSTS`, `CSP`) et cache 1 h des assets.
 - `.vercelignore` : exclut docs, tests, scripts, supabase du déploiement statique.
 
 ### Styles (`assets/css/`)
@@ -96,8 +96,36 @@ Le menu de l’accueil : Projets · Compétences · Parcours · **Prestations** 
 
 - `migrations/` : P0 (schéma, RLS/storage, projection), P1 (recherche), P2 (taxonomie, hiérarchie), diagnostic login, P3/P6 GitHub.
 - `seed/` : `2026-11-14-projects.sql` (**7 projets publiés** — NaviGarde IA étant « En cours »), `2026-11-14-taxonomy.sql`.
-- Racine SQL : `schema-complete.sql` (base neuve), `migration-securite.sql` (base existante), **`fix-delete-where.sql`** (corrige `DELETE requires a WHERE clause` — safeupdate — à exécuter une fois dans le SQL Editor), `import-projects.sql`, `publier-nouveaux-projets.sql`, `ajouter-teaser-video.sql`.
+- Racine SQL : `schema-complete.sql` (base neuve), `migration-securite.sql` (base existante), **`fix-delete-where.sql`** (corrige `DELETE requires a WHERE clause` — safeupdate — à exécuter une fois dans le SQL Editor), `import-projects.sql` (désactivé; échoue avant toute écriture), `publier-nouveaux-projets.sql`, `ajouter-teaser-video.sql`.
 - `functions/` : Edge Functions `github-inventory`, `github-sync`, `jarvis`.
+
+#### Secrets et webhook des Edge Functions
+
+Dans le tableau de bord Supabase, ouvre le projet, puis **Edge Functions → Secrets**. Ajoute les clés suivantes :
+
+- `PORTFOLIO_ALLOWED_ORIGINS` : `https://eucherabattiportfolio.vercel.app`
+- `GITHUB_WEBHOOK_SECRET` : un secret aléatoire de ton choix, à reporter aussi dans le webhook GitHub.
+
+Saisis les origines exactes, sans chemin ni `/` final. Pour en autoriser plusieurs, sépare-les par des virgules. N’ajoute que les domaines réellement utilisés ; n’utilise pas `*`.
+
+Tu peux aussi configurer l’origine avec la CLI :
+
+```sh
+supabase secrets set PORTFOLIO_ALLOWED_ORIGINS=https://eucherabattiportfolio.vercel.app
+```
+
+Ajoute uniquement les autres origines réellement utilisées, séparées par des virgules (par exemple GitHub Pages ou `http://localhost:3000` en développement). Sans cette variable, les requêtes navigateur vers les Edge Functions sont refusées. L’allowlist CORS ne remplace pas l’authentification JWT et les contrôles `is_owner()`.
+
+Pour activer la synchronisation automatique des commits, ouvre le dépôt GitHub puis **Settings → Webhooks → Add webhook** (ou modifie le webhook existant) :
+
+- **Payload URL** : `https://pwpfoqgiltdgdlaazdjc.supabase.co/functions/v1/github-sync`
+- **Content type** : `application/json`
+- **Secret** : la même valeur que `GITHUB_WEBHOOK_SECRET` dans Supabase
+- **SSL verification** : activée
+- **Events** : **Just the `push` event**
+- **Active** : coché
+
+Ne publie pas le secret et ne le committe pas dans le dépôt. Si tu le remplaces, mets à jour la valeur dans GitHub et Supabase. Les secrets Supabase prennent effet immédiatement ; le code mis à jour des Edge Functions, lui, nécessite la fusion de la PR puis le déploiement des fonctions concernées (`github-sync`, `github-inventory` et `jarvis`).
 
 ### Docs, tests, scripts
 
