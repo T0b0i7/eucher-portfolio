@@ -14,6 +14,8 @@ export const INDEX_SCRIPTS = [
   'assets/js/sections.js',
   'assets/js/remote.js',
   'assets/js/ui.js',
+  'assets/js/vendor/jspdf.umd.min.js',
+  'assets/js/cv-pdf.js',
   'assets/js/effects.js'
 ];
 

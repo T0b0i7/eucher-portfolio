@@ -872,7 +872,7 @@ body:not(.sh-pal) #palbtn,body:not(.sh-pal) #pal{display:none!important}
 }
 #cvBtn3{display:inline-flex}
 body.no-journey #journey,body.no-journey nav a[href="#journey"]{display:none!important}
-body.hide-cv #cvBtn,body.hide-cv #cvBtn2,body.hide-cv #cvBtn3,body.hide-cv #cv{display:none!important}
+body.hide-cv #cvBtn,body.hide-cv #cvBtn2,body.hide-cv #cvBtn3,body.hide-cv #cvPreviewBtn,body.hide-cv #cv{display:none!important}
 .cert-wrap{margin:24px 0 28px}
 .cert-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
 .cert-filters{display:flex;flex-wrap:wrap;gap:6px}

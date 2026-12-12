@@ -137,6 +137,66 @@ test('accueil : parcours utilise les données locales personnalisées', (t) => {
   assert.match(page.document.getElementById('tlExp').textContent, /Custom org/);
 });
 
+test('CV : les boutons téléchargent les données courantes et une action séparée ouvre l’aperçu', (t) => {
+  const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html', {
+    seedLocalStorage: {
+      projects: [],
+      profile: {
+        nom: 'Amina T.',
+        titre: 'Architecte logiciel',
+        en_titre: 'Software Architect',
+        bio: 'Profil personnalisé',
+        en_bio: 'Custom profile'
+      },
+      set: { hide_cv: false }
+    }
+  });
+  t.after(() => page.close());
+
+  assert.ok(page.window.EA_CV_PDF, 'le générateur PDF du CV doit être chargé');
+  const calls = [];
+  page.window.EA_CV_PDF.download = (data, language) => calls.push({ data, language });
+  page.window.setLang('fr');
+  page.document.getElementById('cvBtn2').click();
+  page.window.setLang('en');
+  page.document.getElementById('cvBtn3').click();
+
+  assert.equal(calls.length, 2, 'les deux boutons doivent lancer un téléchargement');
+  assert.equal(calls[0].data.name, 'Amina T.');
+  assert.equal(calls[0].data.title, 'Architecte logiciel');
+  assert.ok(calls[0].data.contact.includes('abattieucher@gmail.com'), 'un profil partiel conserve les coordonnées de départ');
+  assert.ok(calls[0].data.experience.length > 0, 'les expériences de départ sont utilisées si elles sont absentes');
+  assert.equal(calls[0].language, 'fr');
+  assert.equal(calls[1].data.title, 'Software Architect');
+  assert.equal(calls[1].language, 'en');
+  assert.equal(page.document.body.classList.contains('hide-cv'), false);
+
+  const preview = page.document.getElementById('cvPreviewBtn');
+  assert.ok(preview, 'une action distincte doit ouvrir l’aperçu imprimable');
+  preview.click();
+  assert.equal(page.document.getElementById('cv').classList.contains('open'), true);
+});
+
+test('CV : le réglage hide_cv masque aussi le téléchargement et l’aperçu', (t) => {
+  const page = loadPage('index.html', INDEX_SCRIPTS, 'http://localhost/index.html', {
+    seedLocalStorage: { projects: [], set: { hide_cv: true } }
+  });
+  t.after(() => page.close());
+
+  assert.ok(page.window.EA_CV_PDF, 'le générateur PDF du CV doit être chargé');
+  let downloads = 0;
+  page.window.EA_CV_PDF.download = () => { downloads += 1; };
+  page.document.getElementById('cvBtn2').click();
+  page.document.getElementById('cvPreviewBtn').click();
+
+  const css = fs.readFileSync(path.join(repoRoot, 'assets/css/app.css'), 'utf8');
+  assert.equal(page.window.HIDE_CV, true);
+  assert.equal(page.document.body.classList.contains('hide-cv'), true);
+  assert.equal(downloads, 0);
+  assert.equal(page.document.getElementById('cv').classList.contains('open'), false);
+  assert.match(css, /body\.hide-cv[^{}]*#cvPreviewBtn/);
+});
+
 test('fiche projet : rendu complet pour akoue-app', async (t) => {
   const page = loadPage('project.html', PROJECT_SCRIPTS, 'http://localhost/project.html?project=akoue-app');
   t.after(() => page.close());
